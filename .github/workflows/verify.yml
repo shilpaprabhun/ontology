@@ -11,4 +11,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: ${{ hashFiles('go.mod') != '' }}
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.mod
+            go.sum
+      - name: Prepare Go dependencies
+        if: ${{ hashFiles('go.mod') != '' }}
+        run: GOTOOLCHAIN=local GOWORK=off go mod download
       - run: make verify
+      - name: Check module files are committed
+        if: ${{ hashFiles('go.mod') != '' }}
+        run: |
+          changes=$(git status --porcelain -- go.mod go.sum)
+          if [ -n "$changes" ]; then
+            printf 'Commit the module file changes:\n%s\n' "$changes"
+            exit 1
+          fi

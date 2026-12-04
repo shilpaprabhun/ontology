@@ -16,7 +16,7 @@ For each case, record the relevant contract or rule ID, the fixed input, and the
 
 ## Verification evidence
 
-Record the commands run, their results, and any acceptance case still awaiting evidence. Include `make verify` and any checks specific to the change.
+Record the commands run, their results, and any acceptance case still awaiting evidence. Include `make verify`. For MongoDB changes, include the relevant local integration results. For deployment changes, record the tested revision and environment and use the [Railway release checks](railway-release.md).
 
 ## Decisions
 
