@@ -1,5 +1,6 @@
 # Ontology project rules
 
+- Use Go (Golang) for all project code, including the HTTP service, domain rules, database initialization, data generation and loading, and automated tests. Keep API specifications and deployment configuration in their native declarative formats.
 - Prioritize simplicity. Every entity, field, index, and service must support an agreed read or a named business rule. Choose the simplest design that satisfies those needs.
 - Use the applicable ISO code set for standardized values whenever one exists. Name the standard and representation in the field definition and validate codes against that set.
 - Give each entity one owning bounded context. Record cross-context references and cardinalities explicitly. Keep one authoritative definition for each term or rule.

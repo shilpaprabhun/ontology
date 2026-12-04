@@ -1,3 +1,9 @@
 # Contracts
 
-Store the data dictionary, entity schemas, OpenAPI contract, and business rule definitions here as their scope is agreed. Organize entity and rule definitions by owning bounded context. For each relationship, record the referenced entity and cardinality in both directions. Use stable rule IDs so acceptance cases and verification output can point to the governing rule.
+The following references describe the proposed contracts for the spike.
+
+- [Domain model](domain-model.md) defines the owning bounded context, vocabulary, business rules, and cardinalities in both directions.
+- [Entity schemas and storage](schemas.md) defines the data dictionary and persistence mapping.
+- [HTTP read contract](http-api.md) defines the read operations, response behavior, and query paths.
+
+The [implementation plan](../README.md) schedules the machine-readable OpenAPI contract and its offline checks. Keep each executable rule tied to a stable ID so fixtures and verification output can reference the governing definition.
