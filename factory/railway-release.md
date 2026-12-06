@@ -1,6 +1,6 @@
 # Railway release checks
 
-Use these checks for deployment changes in the [implementation plan](../Plans/implementation-plan.md). Record the environment, commit or image digest, deployment ID, and the result of each applicable check in the work item.
+Use these checks for deployment changes in the [implementation plan](../Plans/implementation-plan.md). Record the environment, commit or image digest, deployment ID, and the result of each applicable check in the release task. Link that evidence from the feature spec.
 
 ## Before deploy
 

@@ -1,0 +1,79 @@
+---
+name: "Pricing"
+written: "2026-12-05"
+last_updated: "2026-12-05"
+version: "1.0.0"
+status: Defined
+feature_spec_version: "1.0.0"
+validation:
+  status: validated
+  date: "2026-12-05"
+---
+
+# Pricing tasks
+
+Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](../../../factory/work-item.md) when assigning a task. The feature owner records integrated acceptance in the spec.
+
+### F02-T01 Define the priced product contracts
+
+- **Depends on.** Product catalog’s OpenAPI and pagination decisions.
+- **Deliverable.** Add product detail and category product list to OpenAPI with reusable Money and required listPrice.
+- **Practices.** Reuse catalog field definitions and shared pagination and error envelopes.
+- **Checks.** Validate examples for a priced product, an empty category, and a missing resource. Reject an example missing listPrice or Money currency.
+
+### F02-T02 Implement exact Money rules
+
+- **Depends on.** MONEY-01 and the shared schema dictionary.
+- **Deliverable.** Implement pure Go validation and arithmetic for exact money values and currency precision.
+- **Practices.** Use an offline source of assigned ISO 4217 alphabetic codes and minor units. Keep arithmetic exact.
+- **Checks.** Unit-test two times INR 450.00 equals INR 900.00, INR 0.00, missing or unassigned currency, excessive fractional precision, and a mixed-currency sum.
+
+### F02-T03 Initialize the price collection
+
+- **Depends on.** F02-T01 and the Prices schema.
+- **Deliverable.** Add the Prices collection, its Money document validator, and a unique productId key to the Go initializer.
+- **Practices.** Use existing repeatable initialization and bounded database calls. Reuse the catalog browse index.
+- **Checks.** Run the component initializer twice. Confirm a duplicate SKU or a price missing currency is rejected.
+
+### F02-T04 Generate and load product prices
+
+- **Depends on.** F02-T02, F02-T03, and the catalog seed.
+- **Deliverable.** Seed exactly one current price for each catalog SKU and INR 500.00 for sku-demo.
+- **Practices.** Validate Product references and complete coverage before writes. Upsert deterministically by SKU.
+- **Checks.** Unit-test unknown, missing, or duplicate SKU coverage and invalid Money. Rerun a partial component load and confirm 500 stable prices.
+
+### F02-T05 Serve priced product detail
+
+- **Depends on.** F02-T01, F02-T02, and F02-T03.
+- **Deliverable.** Implement the detail handler and combine its catalog projection with the price by SKU.
+- **Practices.** Project contracted fields, honor request deadlines, and use the shared error response.
+- **Checks.** Handler-test sku-demo at INR 500.00, missing product as 404, and an injected price-store error.
+
+### F02-T06 Serve priced category pages
+
+- **Depends on.** F02-T01 through F02-T03 and the Product catalog browse index.
+- **Deliverable.** Implement parent lookup, cursor-based SKU browsing, and one batch price lookup for a nonempty page.
+- **Practices.** Use the compound sort and map prices by SKU. Verify the category before querying its products.
+- **Checks.** Handler-test the empty and missing categories, invalid pagination, and two distinct pages. Assert exactly one batch call on a nonempty page and zero on an empty page.
+
+### F02-T07 Add Pricing feature integration cases
+
+- **Depends on.** F02-T04 through F02-T06.
+- **Deliverable.** Extend the shared local suite with the Pricing feature spec scenarios.
+- **Practices.** Use real Catalog and Prices records, the Go initializer and seed commands, and HTTP assertions.
+- **Checks.** On Compose, confirm detail/list price agreement, stable category pages, empty and missing parents, and the catalog compound query plan. Check counts after a seed rerun.
+
+### F02-T08 Release and smoke-check Pricing
+
+- **Depends on.** F02-T07.
+- **Deliverable.** Run Prices initialization and seeding on Railway and release the priced reads.
+- **Practices.** Use scoped one-off credentials and follow the feature release checks.
+- **Checks.** Check the seeded INR 500.00 value in detail and category browsing. Record the revision, smoke result, and rollback path.
+
+## Change history
+
+### Version 1.0.0
+
+- **Date.** 2026-12-05
+- **Feature spec.** [1.0.0](feature-spec.md#version-100)
+- **Summary.** Listed tasks for Money validation, price storage and fixtures, priced reads, integration, and release.

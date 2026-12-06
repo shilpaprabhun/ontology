@@ -10,7 +10,11 @@ Use **Railway's native Infrastructure as Code** to define the API and private Mo
 
 Run one read-only HTTP service and one private MongoDB instance. Use Docker Compose locally and Railway Free for the hosted deployment.
 
-Simplicity is mandatory. Each field, index, and service must support an agreed read or business rule. Each phase below produces an independently reviewable outcome. [Project rules](../AGENTS.md) · [Work item template](../factory/work-item.md)
+Simplicity is mandatory. Each field, index, and service must support an agreed read or business rule. Each task produces an independently reviewable outcome. [Project rules](../AGENTS.md) · [Work item template](../factory/work-item.md)
+
+### Proposed features and tasks
+
+The [feature specs](features/README.md) propose a delivery sequence by bounded context. Each spec describes a shippable capability and its end-to-end acceptance. Its child tasks cover the individual contract, MongoDB, seed data, Go API, and release changes. The phases below supply the technical requirements and full-spike acceptance checks.
 
 ### Reference documents
 
@@ -67,4 +71,4 @@ Deploy the same Go image to one Railway project with a private single-node Mongo
 
 **Review check** — Run deployed smoke checks separately from `make verify`. Check a process health endpoint and a seeded GET, then confirm the data survives a service restart. Let outbound traffic stop, verify the services sleep, and issue a GET that wakes them and returns the expected record. Configure the Go driver to stop background database traffic while idle and verify that behavior on the deployed service. Record the cold-read time and check usage against the shared $5 monthly credit. [Railway Free limits](https://docs.railway.com/pricing/free-plan) · [Railway idle detection](https://docs.railway.com/deployments/serverless)
 
-**Approval requested** for the sequence and acceptance criteria. Review begins with the domain vocabulary, schema dictionary, and HTTP contract. Implementation and deployment follow approval.
+**Approval requested** for the proposed feature sequence and acceptance criteria. Review begins with the domain vocabulary, schema dictionary, and HTTP contract. Implementation and deployment follow approval.

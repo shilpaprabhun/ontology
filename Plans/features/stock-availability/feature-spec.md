@@ -1,0 +1,52 @@
+---
+name: "Stock availability"
+written: "2026-12-05"
+last_updated: "2026-12-05"
+version: "1.0.0"
+status: Defined
+validation:
+  status: validated
+  date: "2026-12-05"
+---
+
+# 06 · Read available stock for a SKU
+
+## Outcome and owner
+
+Stock availability owns StockItem. A caller can see the available quantity for a product at the shop’s stock location, including when the product is sold out.
+
+## Scope and dependencies
+
+- **Contract and API.** Add `GET /products/{productId}/stock` to OpenAPI and the Go service. Read Stock by SKU and project `productId` and `availableQuantity`.
+- **Database and ingestion.** Initialize Stock with unique `productId` and nonnegative integer `availableQuantity`. Seed one record for each of the 500 catalog products, including a sold-out SKU. Verify reference integrity and one-to-one coverage.
+- **Deployment.** Run Stock initialization and seed through the shared Go one-offs. Release the new read and smoke-check the sold-out SKU with `availableQuantity` equal to `0`.
+- **Dependencies.** Product catalog supplies catalog SKUs and the shared runtime. Shopping cart supplies the cart for the cross-context check.
+
+## Tasks
+
+[Stock availability implementation tasks](tasks.md)
+
+## Acceptance cases
+
+- Under INV-01, fixed SKU `sku-in-stock` returns `200` with quantity `7`, and `sku-sold-out` returns `200` with quantity `0`. An unknown SKU returns `404`.
+- A negative or fractional stock quantity, unknown product reference, or product with a missing stock record fails seed validation. MongoDB rejects a second record for the same SKU.
+- With Shopping cart available, read a cart containing two units of `sku-in-stock` between two stock reads. Both stock reads return `7`.
+
+## Feature integration
+
+Seed catalog and stock using the real commands. Check the seeded quantity `7`, sold-out quantity `0`, and unknown SKU response through the running API. Compare one-to-one SKU coverage after a second seed run. When Shopping cart is available, include the unchanged stock case across the two public reads.
+
+## Verification evidence
+
+Pending implementation. Record `make verify`, MongoDB initialization, key and seed rerun and resume checks, and the hosted sold-out response. Record the cross-context cart and stock check once both cards are available. [Railway release checks](../../../factory/railway-release.md)
+
+## Decisions
+
+The single stock record represents the shop’s available quantity per SKU. Cart selections leave availability unchanged under INV-01. [Domain rules](../../../contracts/domain-model.md#business-rules) · [Schema dictionary](../../../contracts/schemas.md)
+
+## Change history
+
+### Version 1.0.0
+
+- **Date.** 2026-12-05
+- **Summary.** Defined stock lookup and acceptance for positive, zero, and missing quantities.

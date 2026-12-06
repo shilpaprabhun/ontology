@@ -9,5 +9,6 @@ Pick & Parcel is an e-commerce ontology spike. Its demonstration follows one sho
 - [HTTP read contract](contracts/http-api.md) owns the proposed GET routes, responses, pagination, and read paths.
 - [Seed dataset and examples](fixtures/README.md) owns the target volumes and the expected results for the demonstration.
 - [Implementation plan](Plans/implementation-plan.md) describes the phased implementation and acceptance checks for review.
+- [Feature specs and tasks](Plans/features/README.md) describe the delivery slices, their implementation tasks, and integration checks.
 
 See [project rules](AGENTS.md) and the [work item template](factory/work-item.md) before proposing or implementing changes.
