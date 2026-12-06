@@ -1,0 +1,5 @@
+interface:
+  display_name: "Plan a bounded-context feature"
+  short_description: "Draft a feature spec for one shippable slice"
+policy:
+  allow_implicit_invocation: false

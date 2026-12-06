@@ -1,0 +1,5 @@
+interface:
+  display_name: "Break down a feature into tasks"
+  short_description: "Turn a versioned feature spec into assignable tasks"
+policy:
+  allow_implicit_invocation: false

@@ -10,7 +10,13 @@ Plan shippable capabilities as [features](../Plans/features/README.md) and descr
 - Verify each task with the smallest appropriate check. Use offline unit, handler, or contract tests for deterministic behavior, and targeted real MongoDB or environment checks for claims that depend on those systems. Record commands and results under the task.
 - At feature acceptance, exercise the running Go API with real MongoDB in Docker Compose and a disposable database. Verify the feature's initialization, fixture loading, and agreed reads together. Run the [Railway release checks](railway-release.md) for a hosted change. Record feature integration and release evidence in the feature spec.
 
-## Agent roles and skill candidates
+## Planning skills and agents
+
+- Use `$plan-bounded-context-feature` to draft or revise a versioned feature spec for one shippable capability.
+- Use `$break-down-feature-tasks` to turn a specific spec version into assignable tasks or reconcile the task list after a spec change.
+- Ask `planning-reviewer` to review the feature spec and its tasks before assignment. It reports evidence-backed findings and pending checks. Run it from a read-only parent session when filesystem enforcement is required.
+
+## Delivery roles and skill candidates
 
 - **Builder.** Use a general-purpose coding agent to implement one task and record evidence for each acceptance case.
 - **Independent reviewer.** Reproduce the checks in a read-only role. Look for drift from the agreed contract, expected values derived from the implementation, and missing failure or boundary cases.
