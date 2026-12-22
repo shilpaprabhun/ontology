@@ -1,12 +1,12 @@
 ---
 name: "Shopper profiles"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # 03 · Read a shopper profile
@@ -17,9 +17,9 @@ Shopper profiles owns Customer. A caller can retrieve a seeded shopper’s ID an
 
 ## Scope and dependencies
 
-- **Contract and API.** Add `GET /customers/{customerId}` to OpenAPI and the Go service. Read the Customers collection by its business key and project `customerId` and `displayName`.
+- **Contract and API.** Add `Query.customer` to the GraphQL schema and the Go service. Read the Customers collection by its business key and project `customerId` and `displayName`.
 - **Database and ingestion.** Initialize Customers with a unique `customerId` and its document validator. Seed 1,000 shoppers with stable IDs and synthetic names. Include the demonstration shopper and a shopper intended to have no orders. Load shoppers before dependent carts and orders.
-- **Deployment.** Run the Customers initialization and seed using the shared Go one-offs. Release the new route in the shared image and smoke-check the demonstration shopper by ID.
+- **Deployment.** Run the Customers initialization and seed using the shared Go one-offs. Release the new query field in the shared image and smoke-check the demonstration shopper by ID.
 - **Dependencies.** Product catalog supplies the shared runtime and deployment configuration.
 
 ## Tasks
@@ -28,7 +28,7 @@ Shopper profiles owns Customer. A caller can retrieve a seeded shopper’s ID an
 
 ## Acceptance cases
 
-- The fixed shopper `customer-demo` with display name `Demo Shopper` returns `200` with those two fields. An unknown ID returns `404`.
+- The fixed shopper `customer-demo` with display name `Demo Shopper` returns those two fields. An unknown ID returns null.
 - A profile without a required `displayName` fails validation. MongoDB rejects a second record for `customer-demo` under the unique key.
 - Initialization and seed reruns leave 1,000 customer records with the same IDs and names. The demonstration shopper’s profile is readable with the API database role.
 
@@ -50,3 +50,8 @@ A Customer can have zero or one cart and zero or more orders. Those records belo
 
 - **Date.** 2026-12-05
 - **Summary.** Defined shopper lookup, synthetic profile fixtures, and integration checks for present and missing profiles.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Summary.** Revised the public contract and acceptance cases for customer lookup and unknown IDs.

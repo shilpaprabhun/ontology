@@ -1,12 +1,12 @@
 ---
 name: "Product catalog"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # 01 · Browse categories and read brands
@@ -17,9 +17,9 @@ Product catalog owns Category, Brand, and Product. A caller can browse seeded ca
 
 ## Scope and dependencies
 
-- **Contract and API.** Start the shared OpenAPI document and Go read API with `GET /categories` and `GET /brands/{brandId}`. Categories sort by `categoryId`. Brand detail reads by `brandId`. Project the contract fields and agree the shared error shape, category pagination defaults and limits, and cursor behavior.
+- **Contract and API.** Start the shared SDL and gqlgen API with `Query.categories` and `Query.brand`. Categories sort by `categoryId`. Brand detail reads by `brandId`. Project the contract fields and agree the shared error shape, category pagination defaults and limits, and cursor behavior.
 - **Database and ingestion.** Initialize Categories, Brands, and Products with unique `categoryId`, `brandId`, and `productId` keys. Add the Products index on `(categoryId, productId)` for Pricing. Seed 20 categories, 25 brands, and 500 products. Load categories and brands before products, including a category with no products. Validate product category and brand references, nonblank descriptions, and the copied `brandName` against its owning Brand.
-- **Runtime and deployment.** Establish the single Go module, offline verification, shared image, local Docker Compose services, and `.railway/railway.ts`. Use the implementation plan’s private persistent MongoDB, scoped initialization and seed credentials, and read-only API role. The API binds to `PORT`, checks readiness with a bounded database call, drains on SIGTERM, and emits route, status, duration, and request ID in logs. Run the catalog initialization and seed as one-off Go commands, then smoke-check health and the seeded brand read. Record the agreed API access path before enabling a public address.
+- **Runtime and deployment.** Establish the single Go module, offline verification, shared image, local Docker Compose services, and `.railway/railway.ts`. Use the implementation plan’s private persistent MongoDB, scoped initialization and seed credentials, and read-only API role. The API binds to `PORT`, checks readiness with a bounded database call, drains on SIGTERM, and emits operation name, status, duration, and request ID in logs. Run the catalog initialization and seed as one-off Go commands, then smoke-check health and the seeded brand read. Record the agreed API access path before enabling a public address.
 - **Dependencies.** Use the existing factory scaffold. Pricing exposes the two product reads with prices.
 
 ## Tasks
@@ -28,23 +28,23 @@ Product catalog owns Category, Brand, and Product. A caller can browse seeded ca
 
 ## Acceptance cases
 
-- A fixed category fixture with IDs `cat-a`, `cat-b`, and `cat-c`, inserted out of order, returns `cat-a` and `cat-b` for `limit=2`, then only `cat-c` using `nextCursor`. A malformed cursor returns `400`.
-- A seeded brand `brand-demo` named `Demo Brand` returns `200` with that ID and name. An unknown brand returns `404`.
+- A fixed category fixture with IDs `cat-a`, `cat-b`, and `cat-c`, inserted out of order, returns `cat-a` and `cat-b` for `limit: 2`, then only `cat-c` using `nextCursor`. A malformed cursor produces a `BAD_USER_INPUT` field error.
+- A seeded brand `brand-demo` named `Demo Brand` returns that ID and name. An unknown brand returns null.
 - Under CAT-01, a product with a blank description, unknown brand, or copied `brandName` different from the referenced brand fails validation before loading. A product with an unknown category fails reference validation.
 - MongoDB rejects a duplicate product business key. After initialization and seed reruns, read back 20 categories, 25 brands, and 500 products with valid references.
-- With a supplied `PORT`, the container becomes ready when MongoDB can serve reads and shuts down within its configured drain window. An injected database failure on a domain read returns the documented error. Logs contain the agreed request metadata and omit credentials and payloads.
+- With a supplied `PORT`, the container becomes ready when MongoDB can serve reads and shuts down within its configured drain window. A brand lookup failure beside a successful categories read returns a null brand, an error at its field path, and the category page. Invalid documents and over-budget operations fail before either resolver reads the store. Logs contain operation name, status, duration and request ID and omit credentials and payloads.
 
 ## Feature integration
 
-Use the real initializer and loader against disposable MongoDB. Launch the Go image with a supplied port and read-only credentials. Check category pagination and brand lookup over HTTP, then rerun initialization and seed and compare the responses and collection counts. Stop MongoDB to exercise the documented HTTP error and readiness behavior. Verify SIGTERM drain separately from the Railway release.
+Use the real initializer and loader against disposable MongoDB. Launch the Go image with a supplied port and read-only credentials. Check category pagination and brand lookup over HTTP, then rerun initialization and seed and compare the responses and collection counts. Stop MongoDB to exercise the documented GraphQL field error and readiness behavior. Verify SIGTERM drain separately from the Railway release.
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, `go test -race ./...`, the Compose initialization, seed rerun and resume, the route checks, and Railway preview, health, seeded brand read, restart persistence, and rollback evidence. [Railway release checks](../../../factory/railway-release.md)
+Pending implementation. Record `make verify`, `go test -race ./...`, the Compose initialization, seed rerun and resume, the query checks, and Railway preview, health, seeded brand read, restart persistence, and rollback evidence. [Railway release checks](../../../factory/railway-release.md)
 
 ## Decisions
 
-Confirm the Go version, shared pagination and error details, readiness path and timeouts, and Railway access before implementing the affected behavior. Apply CAT-01 and the existing ownership and storage decisions. [Domain rules](../../../contracts/domain-model.md#business-rules) · [Schema dictionary](../../../contracts/schemas.md) · [Implementation plan](../../implementation-plan.md)
+Use the Go version in go.mod. Confirm shared pagination and query limits, readiness path and timeouts, and Railway access before implementing the affected behavior. Apply CAT-01 and the existing ownership and storage decisions. [Domain rules](../../../contracts/domain-model.md#business-rules) · [Schema dictionary](../../../contracts/schemas.md) · [Implementation plan](../../implementation-plan.md)
 
 ## Change history
 
@@ -52,3 +52,8 @@ Confirm the Go version, shared pagination and error details, readiness path and 
 
 - **Date.** 2026-12-05
 - **Summary.** Defined category browsing, brand lookup, catalog fixtures, and acceptance for the shared runtime.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Summary.** Revised the public contract and acceptance cases for category pages, brand lookup and the shared GraphQL runtime.

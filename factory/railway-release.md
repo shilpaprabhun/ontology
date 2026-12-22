@@ -10,6 +10,6 @@ Use these checks for deployment changes in the [implementation plan](../Plans/im
 
 ## After deploy
 
-1. Confirm Railway activated the intended revision. Through the intended access path, check the health endpoint and a seeded GET. Assert the documented status, response fields, and a fixed business value from the [seed cases](../fixtures/README.md).
-2. In the verification environment, repeat the seeded GET after the planned restart and compare the result. If app sleep is enabled, observe sleep and issue the seeded GET again. Record whether it wakes successfully, the response latency, and usage against the agreed budget. [Railway Serverless](https://docs.railway.com/deployments/serverless)
+1. Confirm Railway activated the intended revision. Through the intended access path, check the health endpoint and a seeded GraphQL query. Assert HTTP success, the absence of GraphQL errors, the selected data fields, and a fixed business value from the [seed cases](../fixtures/README.md).
+2. In the verification environment, repeat the seeded query after the planned restart and compare the result. If app sleep is enabled, observe sleep and issue the seeded query again. Record whether it wakes successfully, the response latency, and usage against the agreed budget. [Railway Serverless](https://docs.railway.com/deployments/serverless)
 3. If a release smoke check fails, record the request and deployment ID with credentials and customer payloads redacted. Follow the agreed rollback procedure and repeat the same check on the restored deployment.

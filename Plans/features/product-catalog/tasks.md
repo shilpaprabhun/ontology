@@ -1,31 +1,31 @@
 ---
 name: "Product catalog"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
-feature_spec_version: "1.0.0"
+feature_spec_version: "2.0.0"
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # Product catalog tasks
 
 Parent [Product catalog feature spec](feature-spec.md). Use the [task issue template](../../../factory/work-item.md) when assigning a task. The feature owner records integrated acceptance in the spec.
 
-### F01-T01 Establish the Go module and offline gate
+### F01-T01 Prepare gqlgen for the offline Go build
 
 - **Depends on.** Factory scaffold.
-- **Deliverable.** Create the single Go module, pin its agreed Go version, and prepare the existing CI and offline gate to verify it. Commit dependency checksums as dependencies are added.
+- **Deliverable.** Pin a compatible gqlgen tool and runtime in the existing Go module. Prepare the dependencies for CI and offline generation. Commit dependency checksums.
 - **Practices.** Use the module version as the toolchain source. Prepare modules before the offline run.
 - **Checks.** Run `make verify` with dependencies prepared and network access disabled. Confirm an unformatted Go file in a disposable copy fails the formatting step.
 
 ### F01-T02 Define the category and brand contracts
 
-- **Depends on.** Shared error and pagination decisions in the feature spec.
-- **Deliverable.** Add OpenAPI operations for category browsing and brand lookup, plus reusable pagination and error schemas.
-- **Practices.** Keep stored and response-only fields explicit. Add static examples and wire the offline contract check into `make verify`.
+- **Depends on.** F01-T01 and the pagination decisions in the feature spec.
+- **Deliverable.** Define the categories and brand fields in executable SDL, the category page type, and named query fixtures with expected data and errors.
+- **Practices.** Keep stored and response-only fields explicit. Commit gqlgen configuration and generated Go, validate named operations, and check offline regeneration for drift in `make verify`.
 - **Checks.** Validate a category page with a continuation cursor, the final page, an invalid cursor error, a found brand, and an unknown brand example.
 
 ### F01-T03 Initialize the catalog collections
@@ -52,23 +52,23 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 ### F01-T06 Serve the category list
 
 - **Depends on.** F01-T02 and F01-T03.
-- **Deliverable.** Implement the category query and handler in category ID order with limit and cursor.
+- **Deliverable.** Implement the category resolver in category ID order with limit and cursor.
 - **Practices.** Use indexed ordering and bounded request context. Route pagination parsing through the shared contract behavior.
-- **Checks.** Handler-test two pages over cat-a, cat-b, cat-c, an empty collection, and invalid limit or cursor. Verify invalid input fails before querying the store.
+- **Checks.** Query the GraphQL handler with two pages over cat-a, cat-b, cat-c, an empty collection, and invalid limit or cursor. Verify invalid input fails before querying the store.
 
 ### F01-T07 Serve brand detail
 
 - **Depends on.** F01-T02 and F01-T03.
 - **Deliverable.** Read a brand by its business key and return the ID and name.
 - **Practices.** Project contract fields, propagate request context, and use the agreed error response.
-- **Checks.** Handler-test brand-demo, a missing brand with 404, and an injected lookup error with the documented status and body.
+- **Checks.** Query the GraphQL handler with brand-demo, a missing brand returning null, and an injected lookup error with the documented field error and path.
 
 ### F01-T08 Wire the Go service lifecycle
 
-- **Depends on.** F01-T01 and the agreed readiness and timeout settings.
-- **Deliverable.** Bind to PORT, wire HTTP readiness and shutdown, and add route, status, duration, and request ID logging.
-- **Practices.** Bound startup and database calls. Drain active requests on SIGTERM and omit credentials and customer payloads from logs.
-- **Checks.** Exercise a reachable and an unavailable MongoDB dependency, a cancelled or timed-out request, and SIGTERM. Check metadata and redaction, then run `go test -race ./...`.
+- **Depends on.** F01-T06, F01-T07 and the agreed readiness, request size, complexity and timeout settings.
+- **Deliverable.** Mount gqlgen at POST /graphql, bind to PORT, wire HTTP readiness and shutdown, and add operation name, status, duration, and request ID logging.
+- **Practices.** Bound request bytes, operation complexity, startup and database calls. Charge aliases and page sizes against the operation budget. Drain active requests on SIGTERM and omit credentials and customer payloads from logs.
+- **Checks.** Exercise a reachable and an unavailable MongoDB dependency, a cancelled or timed-out request, and SIGTERM. Accept a valid request at the byte limit and reject one byte over it before any store call. Verify over-budget and invalid queries trigger zero store calls, while a failed brand lookup beside a successful categories field returns partial data and an error path. Check metadata and redaction, then run `go test -race ./...`.
 
 ### F01-T09 Package the local services
 
@@ -105,3 +105,9 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 - **Date.** 2026-12-05
 - **Feature spec.** [1.0.0](feature-spec.md#version-100)
 - **Summary.** Listed tasks for catalog contracts, storage, fixtures, reads, service setup, integration, and the first Railway release.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Feature spec.** [2.0.0](feature-spec.md#version-200)
+- **Summary.** Updated contract, resolver and verification tasks for category pages, brand lookup and the shared GraphQL runtime.

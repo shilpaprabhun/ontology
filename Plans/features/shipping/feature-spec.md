@@ -1,12 +1,12 @@
 ---
 name: "Shipping"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # 08 · Read an order’s dispatches
@@ -17,7 +17,7 @@ Shipping owns Shipment and ShipmentLine. A caller can browse an order’s dispat
 
 ## Scope and dependencies
 
-- **Contract and API.** Add `GET /orders/{orderId}/shipments` to OpenAPI and the Go service. Verify the parent Order exists, query Shipments by `orderId`, and paginate by `shipmentId`. Return each shipment’s lines, `dispatchedAt`, and `deliveredAt` when known.
+- **Contract and API.** Add `Query.orderShipments` to the GraphQL schema and the Go service. Verify the parent Order exists, query Shipments by `orderId`, and paginate by `shipmentId`. Return each shipment’s lines, `dispatchedAt`, and `deliveredAt` when known.
 - **Database and ingestion.** Initialize Shipments with the unique `(orderId, shipmentId)` key and embedded lines identified within each shipment by SKU. Validate a captured payment, that each SKU identifies a line on the same order, positive quantities, uniqueness within the shipment, cumulative dispatched quantity, and delivery time. Seed 2,100 shipments after orders and payments, with 1,500 orders dispatched once, 300 twice, and 600 paid orders awaiting dispatch.
 - **Deployment.** Run Shipments initialization and seed through the shared Go one-offs. Release the new read and smoke-check both dispatches for the demo order. When all features have landed, run local and hosted full-spike sign-off against the combined release.
 - **Dependencies.** Ordering supplies order lines and Payment capture supplies captures. Full-spike sign-off requires all eight features.
@@ -28,14 +28,14 @@ Shipping owns Shipment and ShipmentLine. A caller can browse an order’s dispat
 
 ## Acceptance cases
 
-- Under SHIP-01, the paid `order-demo` has `shipment-a` and `shipment-b`, each dispatching one unit of `sku-demo`. The first leaves one unit outstanding and the second completes dispatch. A read with `limit=1` returns `shipment-a`, followed by `shipment-b` alone when using `nextCursor`. A fixed single-shipment order returns one shipment. The MongoDB query plan uses the compound key.
-- A known order awaiting dispatch returns `200` with empty `items`. An unknown order returns `404`. The response omits `deliveredAt` when the time is unknown.
+- Under SHIP-01, the paid `order-demo` has `shipment-a` and `shipment-b`, each dispatching one unit of `sku-demo`. The first leaves one unit outstanding and the second completes dispatch. A read with `limit: 1` returns `shipment-a`, followed by `shipment-b` alone when using `nextCursor`. A fixed single-shipment order returns one shipment. The MongoDB query plan uses the compound key.
+- A known order awaiting dispatch returns a page with empty `items`. An unknown order returns null. A selected `deliveredAt` is null when the time is unknown.
 - Reject a third dispatched unit against the two-unit line, dispatch for an unpaid order, a SKU absent from the order, a repeated SKU inside one shipment, a nonpositive quantity, and a delivery timestamp earlier than dispatch. MongoDB rejects a duplicate shipment ID within an order and allows the same shipment ID under another order.
 - From a clean database, verify the [full-spike sign-off](../README.md#full-spike-sign-off), including the fixed demo shopper and the hosted restart and wake checks.
 
 ## Feature integration
 
-Seed the shipped, paid awaiting dispatch, and missing-order cases with the other dependencies in disposable MongoDB. Use the running API to page the two `order-demo` dispatches, check both one-unit quantities and optional delivery times, and assert the `200` empty and `404` responses. Reseed and repeat the reads. Run the full-spike acceptance after all eight features are integrated.
+Seed the shipped, paid awaiting dispatch, and missing-order cases with the other dependencies in disposable MongoDB. Use the running API to page the two `order-demo` dispatches, check both one-unit quantities and optional delivery times, and assert the empty page and null field respectively. Reseed and repeat the reads. Run the full-spike acceptance after all eight features are integrated.
 
 ## Verification evidence
 
@@ -43,7 +43,7 @@ Pending implementation. Record `make verify`, MongoDB initialization, query plan
 
 ## Decisions
 
-Calculate dispatch progress from the ordered and dispatched quantities for validation. The shipment response exposes the shipment records defined in the read contract. [Domain rules](../../../contracts/domain-model.md#business-rules) · [HTTP read contract](../../../contracts/http-api.md)
+Calculate dispatch progress from the ordered and dispatched quantities for validation. The shipment response exposes the shipment records defined in the read contract. [Domain rules](../../../contracts/domain-model.md#business-rules) · [GraphQL read contract](../../../contracts/graphql-api.md)
 
 ## Change history
 
@@ -51,3 +51,8 @@ Calculate dispatch progress from the ordered and dispatched quantities for valid
 
 - **Date.** 2026-12-05
 - **Summary.** Defined order shipments, pagination, cumulative dispatch validation, and full-spike sign-off.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Summary.** Revised the public contract and acceptance cases for orderShipments, nullable delivery times and full-spike query coverage.

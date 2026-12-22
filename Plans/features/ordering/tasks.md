@@ -1,13 +1,13 @@
 ---
 name: "Ordering"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
-feature_spec_version: "1.0.0"
+feature_spec_version: "2.0.0"
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # Ordering tasks
@@ -16,7 +16,7 @@ Parent [Ordering feature spec](feature-spec.md). Use the [task issue template](.
 
 ### F05-T01 Define order detail and history contracts
 
-- **Depends on.** Pricing Money schema, shopper identity, and shared OpenAPI conventions.
+- **Depends on.** F02-T01 (Money), F03-T01 (shopper identity), and F01-T02 (shared SDL).
 - **Deliverable.** Add order detail and history operations with captured line Money and calculated totals.
 - **Practices.** Specify the history cursor over descending timestamp and order ID. Use the agreed UTC timestamp representation.
 - **Checks.** Validate examples for historical prices, a final history page, a known shopper without orders, a missing resource, and malformed pagination.
@@ -37,7 +37,7 @@ Parent [Ordering feature spec](feature-spec.md). Use the [task issue template](.
 
 ### F05-T04 Generate and load orders
 
-- **Depends on.** F05-T02, F05-T03, and the shopper and catalog seeds.
+- **Depends on.** F05-T02, F05-T03, F03-T03, and F01-T05.
 - **Deliverable.** Seed 3,000 orders with about 9,000 lines, including the INR 450.00 captured demo price and fixtures with tied timestamps.
 - **Practices.** Use stable IDs and fixed UTC timestamps. Check product and customer references before writing and upsert by order ID.
 - **Checks.** Unit-test missing product and customer references and repeatable generation. Resume a partial load and compare the order counts and captured demo price.
@@ -47,25 +47,25 @@ Parent [Ordering feature spec](feature-spec.md). Use the [task issue template](.
 - **Depends on.** F05-T01 through F05-T03.
 - **Deliverable.** Read a single order by key and return its captured lines and calculated total.
 - **Practices.** Propagate deadlines and use the shared error model. Reuse order arithmetic from the domain code.
-- **Checks.** Handler-test order-demo at INR 900.00, unknown order as 404, and a failed store lookup.
+- **Checks.** Query the GraphQL handler with order-demo at INR 900.00, unknown order as null, and a failed store lookup.
 
 ### F05-T06 Serve shopper order history
 
-- **Depends on.** F05-T01 through F05-T03 and the shopper lookup.
+- **Depends on.** F05-T01 through F05-T03 and F03-T04.
 - **Deliverable.** Check the parent customer and paginate orders newest first using the history index.
 - **Practices.** Use both sort keys in cursor comparisons. Reuse the order projections and calculation from detail.
-- **Checks.** Handler-test equal timestamps across a page boundary, empty history for an existing customer, missing customer, and malformed cursor.
+- **Checks.** Query the GraphQL handler with equal timestamps across a page boundary, empty history for an existing customer, missing customer, and malformed cursor.
 
 ### F05-T07 Add Ordering integration cases
 
-- **Depends on.** F05-T04 through F05-T06.
+- **Depends on.** F01-T10, F02-T04, and F05-T04 through F05-T06.
 - **Deliverable.** Extend the shared local suite with the Ordering feature spec scenarios.
 - **Practices.** Use real MongoDB and the running API. Mutate current pricing through the fixture writer and use fixed independent expectations.
 - **Checks.** Check order detail still totals INR 900.00 after the price change. Assert ord-b and ord-a precede ord-c on the next page, and confirm the history query plan.
 
 ### F05-T08 Release and smoke-check Ordering
 
-- **Depends on.** F05-T07.
+- **Depends on.** F01-T12, F05-T07.
 - **Deliverable.** Initialize and seed Orders on Railway and release the detail and history reads.
 - **Practices.** Use scoped one-off credentials and the shared release procedure.
 - **Checks.** Verify order-demo shows INR 900.00 and appears in customer-demo history. Record the revision and rollback path.
@@ -77,3 +77,9 @@ Parent [Ordering feature spec](feature-spec.md). Use the [task issue template](.
 - **Date.** 2026-12-05
 - **Feature spec.** [1.0.0](feature-spec.md#version-100)
 - **Summary.** Listed tasks for order contracts, storage and indexing, historical totals, fixtures, reads, integration, and release.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Feature spec.** [2.0.0](feature-spec.md#version-200)
+- **Summary.** Updated contract, resolver and verification tasks for order detail, customerOrders and stable history cursors.

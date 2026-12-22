@@ -1,7 +1,10 @@
 # Ontology project rules
 
-- Use Go (Golang) for all project code, including the HTTP service, domain rules, database initialization, data generation and loading, and automated tests. Keep API specifications and deployment configuration in their native declarative formats.
-- Use one Go module and the version in `go.mod` for development, CI, and container builds. Commit dependency checksums. Prefer the standard library and concrete types, keep domain logic independent of HTTP and MongoDB, and propagate request contexts with bounded I/O.
+- Use Go (Golang) for all project code, including the GraphQL service, domain rules, database initialization, data generation and loading, and automated tests. Keep API specifications and deployment configuration in their native declarative formats.
+- Use one Go module and the version in `go.mod` for development, CI, and container builds. Commit dependency checksums. Prefer the standard library and concrete types, keep domain logic independent of GraphQL, HTTP and MongoDB, and propagate request contexts with bounded I/O.
+- Define domain reads in GraphQL SDL and implement them with gqlgen over `net/http`. Use one query-only endpoint and a separate HTTP readiness probe. Keep resolvers thin and business rules in the owning Go context.
+- Pin the generator and runtime in the Go module, commit generated code, and check regeneration offline in `make verify` when the schema lands. Review schema changes against existing client operations.
+- Bound page sizes, request size, query complexity and database time. Batch related lookups per page or cart. Test nullability, pagination, partial data and field errors through the GraphQL handler using fixed operations. Follow the [GraphQL read contract](contracts/graphql-api.md).
 - Prioritize simplicity. Every entity, field, index, and service must support an agreed read or a named business rule. Choose the simplest design that satisfies those needs.
 - Use the applicable ISO code set for standardized values whenever one exists. Name the standard and representation in the field definition and validate codes against that set.
 - Give each entity one owning bounded context. Record cross-context references and cardinalities explicitly. Keep one authoritative definition for each term or rule.

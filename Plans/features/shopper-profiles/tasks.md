@@ -1,13 +1,13 @@
 ---
 name: "Shopper profiles"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
-feature_spec_version: "1.0.0"
+feature_spec_version: "2.0.0"
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # Shopper profiles tasks
@@ -16,10 +16,10 @@ Parent [Shopper profiles feature spec](feature-spec.md). Use the [task issue tem
 
 ### F03-T01 Define the shopper profile contract
 
-- **Depends on.** Product catalog’s shared OpenAPI and error envelope.
+- **Depends on.** F01-T02 (catalog SDL and GraphQL error conventions).
 - **Deliverable.** Add the shopper detail operation and its response schema.
 - **Practices.** Reuse the Customer fields in the schema dictionary. Keep the projection to the two contracted fields.
-- **Checks.** Validate offline a successful customer-demo example and the 404 response. Reject a profile example missing displayName.
+- **Checks.** Validate offline a successful customer-demo example and the null field. Select only customerId and verify that displayName is absent from the response.
 
 ### F03-T02 Initialize the customer collection
 
@@ -40,19 +40,19 @@ Parent [Shopper profiles feature spec](feature-spec.md). Use the [task issue tem
 - **Depends on.** F03-T01 and F03-T02.
 - **Deliverable.** Read Customers by key and return customerId and displayName.
 - **Practices.** Project only the contracted fields and distinguish store failure from a missing row using the shared errors.
-- **Checks.** Handler-test customer-demo and Demo Shopper, an unknown ID returning 404, and a timed-out or failed lookup.
+- **Checks.** Select displayName for customer-demo and expect Demo Shopper. Check an unknown ID returns null without errors and a timed-out lookup produces a field error.
 
 ### F03-T05 Add Shopper profiles integration cases
 
-- **Depends on.** F03-T03 and F03-T04.
+- **Depends on.** F01-T10, F03-T03 and F03-T04.
 - **Deliverable.** Extend the local feature suite with real seeded customer reads.
 - **Practices.** Run the Go initializer and loader, then use the read-only API role in Compose.
-- **Checks.** Verify exact customer-demo fields over HTTP and 404 for an unknown customer. Rerun seeding and verify the same records and HTTP response.
+- **Checks.** Verify exact customer-demo fields over HTTP and null for an unknown customer. Rerun seeding and verify the same records and HTTP response.
 
 ### F03-T06 Release and smoke-check Shopper profiles
 
-- **Depends on.** F03-T05.
-- **Deliverable.** Run Customers initialization and seed on Railway and release the route.
+- **Depends on.** F01-T12, F03-T05.
+- **Deliverable.** Run Customers initialization and seed on Railway and release the query field.
 - **Practices.** Use the shared image, scoped one-off credentials, and the release checklist.
 - **Checks.** Read customer-demo and verify Demo Shopper through the agreed access path. Record the revision and rollback path.
 
@@ -63,3 +63,9 @@ Parent [Shopper profiles feature spec](feature-spec.md). Use the [task issue tem
 - **Date.** 2026-12-05
 - **Feature spec.** [1.0.0](feature-spec.md#version-100)
 - **Summary.** Listed tasks for the profile contract, Customers collection, fixture loading, profile handler, integration, and release.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Feature spec.** [2.0.0](feature-spec.md#version-200)
+- **Summary.** Updated contract, resolver and verification tasks for customer lookup and unknown IDs.

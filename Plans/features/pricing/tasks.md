@@ -1,13 +1,13 @@
 ---
 name: "Pricing"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
-feature_spec_version: "1.0.0"
+feature_spec_version: "2.0.0"
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # Pricing tasks
@@ -16,10 +16,10 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 
 ### F02-T01 Define the priced product contracts
 
-- **Depends on.** Product catalog’s OpenAPI and pagination decisions.
-- **Deliverable.** Add product detail and category product list to OpenAPI with reusable Money and required listPrice.
+- **Depends on.** F01-T02 (catalog SDL and pagination).
+- **Deliverable.** Add product detail and category product list to the GraphQL schema with reusable Money and required listPrice.
 - **Practices.** Reuse catalog field definitions and shared pagination and error envelopes.
-- **Checks.** Validate examples for a priced product, an empty category, and a missing resource. Reject an example missing listPrice or Money currency.
+- **Checks.** Validate examples for a priced product, an empty category, and a missing resource. Validate query fixtures selecting both Money fields and a query selecting only the product name.
 
 ### F02-T02 Implement exact Money rules
 
@@ -37,7 +37,7 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 
 ### F02-T04 Generate and load product prices
 
-- **Depends on.** F02-T02, F02-T03, and the catalog seed.
+- **Depends on.** F02-T02, F02-T03, and F01-T05.
 - **Deliverable.** Seed exactly one current price for each catalog SKU and INR 500.00 for sku-demo.
 - **Practices.** Validate Product references and complete coverage before writes. Upsert deterministically by SKU.
 - **Checks.** Unit-test unknown, missing, or duplicate SKU coverage and invalid Money. Rerun a partial component load and confirm 500 stable prices.
@@ -45,27 +45,27 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 ### F02-T05 Serve priced product detail
 
 - **Depends on.** F02-T01, F02-T02, and F02-T03.
-- **Deliverable.** Implement the detail handler and combine its catalog projection with the price by SKU.
+- **Deliverable.** Implement the detail resolver and combine its catalog projection with the price by SKU.
 - **Practices.** Project contracted fields, honor request deadlines, and use the shared error response.
-- **Checks.** Handler-test sku-demo at INR 500.00, missing product as 404, and an injected price-store error.
+- **Checks.** Query sku-demo for its price and expect INR 500.00. Select only its name and expect zero price lookups. Check a missing product returns null and a failed selected-price lookup produces a field error.
 
 ### F02-T06 Serve priced category pages
 
-- **Depends on.** F02-T01 through F02-T03 and the Product catalog browse index.
-- **Deliverable.** Implement parent lookup, cursor-based SKU browsing, and one batch price lookup for a nonempty page.
+- **Depends on.** F02-T01 through F02-T03 and F01-T03.
+- **Deliverable.** Implement parent lookup, cursor-based SKU browsing, and one batch price lookup when listPrice is selected on a nonempty page.
 - **Practices.** Use the compound sort and map prices by SKU. Verify the category before querying its products.
-- **Checks.** Handler-test the empty and missing categories, invalid pagination, and two distinct pages. Assert exactly one batch call on a nonempty page and zero on an empty page.
+- **Checks.** Query the GraphQL handler with the empty and missing categories, invalid pagination, and two distinct pages. With listPrice selected, assert one price batch on a nonempty page and zero on an empty page. A name-only page makes zero price calls.
 
 ### F02-T07 Add Pricing feature integration cases
 
-- **Depends on.** F02-T04 through F02-T06.
+- **Depends on.** F01-T10, F02-T04 through F02-T06.
 - **Deliverable.** Extend the shared local suite with the Pricing feature spec scenarios.
-- **Practices.** Use real Catalog and Prices records, the Go initializer and seed commands, and HTTP assertions.
+- **Practices.** Use real Catalog and Prices records, the Go initializer and seed commands, and GraphQL response assertions.
 - **Checks.** On Compose, confirm detail/list price agreement, stable category pages, empty and missing parents, and the catalog compound query plan. Check counts after a seed rerun.
 
 ### F02-T08 Release and smoke-check Pricing
 
-- **Depends on.** F02-T07.
+- **Depends on.** F01-T12, F02-T07.
 - **Deliverable.** Run Prices initialization and seeding on Railway and release the priced reads.
 - **Practices.** Use scoped one-off credentials and follow the feature release checks.
 - **Checks.** Check the seeded INR 500.00 value in detail and category browsing. Record the revision, smoke result, and rollback path.
@@ -77,3 +77,9 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 - **Date.** 2026-12-05
 - **Feature spec.** [1.0.0](feature-spec.md#version-100)
 - **Summary.** Listed tasks for Money validation, price storage and fixtures, priced reads, integration, and release.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Feature spec.** [2.0.0](feature-spec.md#version-200)
+- **Summary.** Updated contract, resolver and verification tasks for product and categoryProducts, including selected price batching.

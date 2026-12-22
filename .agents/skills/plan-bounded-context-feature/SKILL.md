@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Inputs
 
-Read `AGENTS.md`, `Plans/implementation-plan.md`, and `Plans/features/README.md` from the repository root. Read the domain model, schema dictionary, HTTP contract, and seed cases for the proposed capability. Inspect an existing feature spec and any specs that supply prerequisites. Use the repository references for business meaning and raise any decision that requires the owner's agreement.
+Read `AGENTS.md`, `Plans/implementation-plan.md`, and `Plans/features/README.md` from the repository root. Read the domain model, schema dictionary, GraphQL read contract, and seed cases for the proposed capability. Inspect an existing feature spec and any specs that supply prerequisites. Use the repository references for business meaning and raise any decision that requires the owner's agreement.
 
 ## Draft or revise the spec
 

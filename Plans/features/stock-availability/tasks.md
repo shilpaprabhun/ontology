@@ -1,13 +1,13 @@
 ---
 name: "Stock availability"
 written: "2026-12-05"
-last_updated: "2026-12-05"
-version: "1.0.0"
+last_updated: "2026-12-06"
+version: "2.0.0"
 status: Defined
-feature_spec_version: "1.0.0"
+feature_spec_version: "2.0.0"
 validation:
   status: validated
-  date: "2026-12-05"
+  date: "2026-12-06"
 ---
 
 # Stock availability tasks
@@ -16,7 +16,7 @@ Parent [Stock availability feature spec](feature-spec.md). Use the [task issue t
 
 ### F06-T01 Define the stock read contract
 
-- **Depends on.** Product catalog’s shared OpenAPI and INV-01.
+- **Depends on.** F01-T02 and INV-01.
 - **Deliverable.** Add the stock lookup operation with the SKU and available quantity.
 - **Practices.** Represent availability as a nonnegative integer in the response schema.
 - **Checks.** Validate examples for quantity 7, sold-out quantity 0, and a missing SKU. Reject a negative or fractional quantity in a response example.
@@ -30,7 +30,7 @@ Parent [Stock availability feature spec](feature-spec.md). Use the [task issue t
 
 ### F06-T03 Generate and load stock records
 
-- **Depends on.** F06-T02 and the catalog seed.
+- **Depends on.** F06-T02 and F01-T05.
 - **Deliverable.** Seed one record per 500 catalog SKUs, including the fixed in-stock and sold-out fixtures.
 - **Practices.** Validate exact SKU coverage and quantities before writes, then upsert by business key.
 - **Checks.** Unit-test an unknown SKU, a missing or duplicate stock record, quantities -1 and 0, and a fractional quantity at the input boundary. Resume a partial load and verify the same 500 records.
@@ -40,21 +40,21 @@ Parent [Stock availability feature spec](feature-spec.md). Use the [task issue t
 - **Depends on.** F06-T01 and F06-T02.
 - **Deliverable.** Read Stock by SKU and project productId and availableQuantity.
 - **Practices.** Keep the request bounded and use shared error handling. Preserve zero as a present quantity.
-- **Checks.** Handler-test quantity 7, sold-out quantity 0, missing SKU as 404, and a failed lookup.
+- **Checks.** Query sku-in-stock and sku-sold-out and expect quantities 7 and 0. Check an unknown SKU returns null and a store failure produces a field error.
 
 ### F06-T05 Add Stock availability integration cases
 
-- **Depends on.** F06-T03 and F06-T04. The cart comparison uses Shopping cart when available.
+- **Depends on.** F01-T10, F06-T03 and F06-T04. Run the cart comparison once F04-T05 is available.
 - **Deliverable.** Extend the shared local suite with the Stock availability feature spec scenarios.
 - **Practices.** Use the real seeded API and compare SKU coverage after reseeding. Run the cross-context cart check when both features are present.
-- **Checks.** Verify 7, 0, and 404 over HTTP. In the cart check, expect 7 before and after reading a two-unit cart selection.
+- **Checks.** Verify quantities 7 and 0 and a null stock field over HTTP. In the cart check, expect 7 before and after reading a two-unit cart selection.
 
 ### F06-T06 Release and smoke-check Stock availability
 
-- **Depends on.** F06-T05.
+- **Depends on.** F01-T12, F06-T05.
 - **Deliverable.** Initialize and seed Stock on Railway and release the new read.
 - **Practices.** Use scoped one-off credentials and the shared release procedure.
-- **Checks.** Verify sku-sold-out returns 200 with quantity 0. Record the revision and rollback path.
+- **Checks.** Verify sku-sold-out returns quantity 0. Record the revision and rollback path.
 
 ## Change history
 
@@ -63,3 +63,9 @@ Parent [Stock availability feature spec](feature-spec.md). Use the [task issue t
 - **Date.** 2026-12-05
 - **Feature spec.** [1.0.0](feature-spec.md#version-100)
 - **Summary.** Listed tasks for the stock contract, SKU coverage, fixtures, stock reads, integration, and release.
+
+### Version 2.0.0
+
+- **Date.** 2026-12-06
+- **Feature spec.** [2.0.0](feature-spec.md#version-200)
+- **Summary.** Updated contract, resolver and verification tasks for stock and the distinction between zero quantity and an unknown SKU.
