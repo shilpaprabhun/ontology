@@ -3,6 +3,7 @@ package mongostore
 import (
 	"context"
 	"errors"
+	"net"
 	"time"
 
 	"github.com/shilpaprabhun/ontology/internal/shop"
@@ -20,6 +21,7 @@ func Open(uri, database string) (*Store, error) {
 	client, err := mongo.Connect(options.Client().ApplyURI(uri).
 		SetTimeout(4 * time.Second).SetServerSelectionTimeout(4 * time.Second).
 		SetMaxPoolSize(20).SetMaxConnIdleTime(time.Minute).
+		SetDialer(&net.Dialer{Timeout: 4 * time.Second, KeepAlive: -1}).
 		SetServerMonitoringMode("poll").SetHeartbeatInterval(15 * time.Minute))
 	if err != nil {
 		return nil, err
