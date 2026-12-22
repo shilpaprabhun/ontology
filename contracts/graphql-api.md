@@ -20,13 +20,13 @@ These signatures guide incremental delivery of the executable SDL. Parent-scoped
 | `payment(orderId: ID!): Payment` | Read Payments by orderId for the capture amount, currency, and time. |
 | `orderShipments(orderId: ID!, limit: Int, cursor: String): ShipmentPage` | Check the Order, then use the (orderId, shipmentId) key in ascending shipmentId order. |
 
-Model business keys as `ID!`. A page has a required list `items: [T!]!` for its concrete item type and a nullable `nextCursor: String`. Use an opaque cursor scoped to the field, parent and full sort key. A final or empty page has `nextCursor: null`. F01-T02 sets the shared default and maximum page size and tests both boundaries.
+Model business keys as `ID!`. A page has a required list `items: [T!]!` for its concrete item type and a nullable `nextCursor: String`. Use an opaque cursor scoped to the field, parent and full sort key. A final or empty page has `nextCursor: null`. The default page size is 20. The maximum is 100. Values outside 1 through 100 produce a field error.
 
 The SDL follows the field dictionary for non-null values, including `Product.listPrice: Money!`, `Money.amount: String!` and `Money.currency: String!`. Represent time with a UTC RFC 3339 scalar. A selected unknown `Shipment.deliveredAt` returns null. Clients receive only selected fields. The Money rules also apply when clients select only one member of the object.
 
 ## Response behavior
 
-Send a JSON request containing a query document, optional variables and operationName. Use `application/graphql-response+json` for the response. Keep the Railway readiness probe on its own HTTP GET path. [GraphQL over HTTP working draft](https://http-spec.graphql.org/draft/)
+Send a JSON request containing a query document, optional variables and operationName. Use `application/graphql-response+json` for the response. Use `GET /ready` for readiness. Requests have a 64 KiB JSON body limit, a five-second execution timeout, and a complexity budget of 2,000. The budget counts aliases and multiplies page selections by the effective page size. [GraphQL over HTTP working draft](https://http-spec.graphql.org/draft/)
 
 - Successful execution returns HTTP 200 with the selected fields in `data`. An absent lookup or absent parent returns null for that field without an error. An existing parent with an empty collection returns an empty page. A stored empty cart returns an empty line list and a zero estimate in the shop currency.
 - Malformed JSON and invalid query documents or variables fail before resolver execution. Return a 4xx response with `errors` and no `data`. A cursor or page size rejected by a resolver yields a field error with `extensions.code = BAD_USER_INPUT` and the response path, before any database call for that field.

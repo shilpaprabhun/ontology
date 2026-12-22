@@ -12,3 +12,39 @@ Pick & Parcel is an e-commerce ontology spike. Its demonstration follows one sho
 - [Feature specs and tasks](Plans/features/README.md) describe the delivery slices, their implementation tasks, and integration checks.
 
 See [project rules](AGENTS.md) and the [work item template](factory/work-item.md) before proposing or implementing changes.
+
+## Run locally
+
+Use Go 1.27.4 and Docker Compose. Prepare Go dependencies with `go mod download all` and run `make verify`. Generate URL-safe values for `MONGO_ROOT_PASSWORD`, `MONGO_API_PASSWORD`, `MONGO_INIT_PASSWORD`, and `MONGO_SEED_PASSWORD` in a local `.env` file. Compose reads this file for interpolation and injects the read-only URL into the API service.
+
+~~~sh
+set -a
+. ./.env
+set +a
+
+docker compose up -d --wait mongo
+docker compose build api
+
+MONGO_URL="mongodb://parcel_admin:$MONGO_ROOT_PASSWORD@mongo:27017/admin?authSource=admin" \
+  docker compose run --rm --no-deps -e MONGO_URL -e MONGO_API_PASSWORD \
+    -e MONGO_INIT_PASSWORD -e MONGO_SEED_PASSWORD api /usr/local/bin/parcel provision
+MONGO_URL="mongodb://parcel_init:$MONGO_INIT_PASSWORD@mongo:27017/parcel?authSource=parcel" \
+  docker compose run --rm --no-deps -e MONGO_URL api /usr/local/bin/parcel init
+MONGO_URL="mongodb://parcel_seed:$MONGO_SEED_PASSWORD@mongo:27017/parcel?authSource=parcel" \
+  docker compose run --rm --no-deps -e MONGO_URL api /usr/local/bin/parcel seed
+
+docker compose up -d api
+PARCEL_TEST_URL=http://127.0.0.1:8080 make verify-integration
+~~~
+
+The seed loader validates all records before writing, upserts by business key, and verifies the stored records on readback. Rerun `init` or `seed` after an interrupted run. `parcel check-seed` verifies the complete dataset with a read-only credential.
+
+## Query the API
+
+Send `POST /graphql` to the local or hosted base URL. The query below returns the current demo SKU price and the captured order total.
+
+~~~sh
+curl -fsS "$PARCEL_URL/graphql" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"{ product(productId:\"sku-demo\"){listPrice{amount currency}} order(orderId:\"order-demo\"){total{amount currency}} }"}'
+~~~

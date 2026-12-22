@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := verify
-.PHONY: verify verify-factory verify-go
+.PHONY: verify verify-factory verify-go verify-schema verify-integration
 
 FACTORY_FILES := AGENTS.md Makefile factory/README.md factory/work-item.md \
 	factory/railway-release.md contracts/README.md fixtures/README.md tests/README.md \
@@ -7,7 +7,7 @@ FACTORY_FILES := AGENTS.md Makefile factory/README.md factory/work-item.md \
 
 GO_OFFLINE := GOTOOLCHAIN=local GOWORK=off GOPROXY=off GONOPROXY=none GOSUMDB=off
 
-verify: verify-factory $(if $(wildcard go.mod),verify-go)
+verify: verify-factory $(if $(wildcard go.mod),verify-go verify-schema)
 
 verify-factory:
 	@for factory_file in $(FACTORY_FILES); do \
@@ -31,3 +31,19 @@ verify-go: go.mod
 	$(GO_OFFLINE) go vet -mod=readonly ./...
 	$(GO_OFFLINE) go test -mod=readonly -count=1 ./...
 	$(GO_OFFLINE) go build -mod=readonly ./...
+
+verify-schema:
+	@set -e; \
+		review_dir=$$(mktemp -d "$${TMPDIR:-/tmp}/parcel-schema.XXXXXX"); \
+		trap 'rm -rf "$$review_dir"' EXIT; \
+		mkdir -p "$$review_dir/contracts" "$$review_dir/internal"; \
+		cp go.mod go.sum gqlgen.yml "$$review_dir/"; \
+		cp contracts/schema.graphqls "$$review_dir/contracts/"; \
+		cp -R internal/graph internal/shop "$$review_dir/internal/"; \
+		(cd "$$review_dir" && $(GO_OFFLINE) go tool gqlgen generate); \
+		diff -u internal/graph/generated.go "$$review_dir/internal/graph/generated.go"; \
+		diff -u internal/graph/model/models_gen.go "$$review_dir/internal/graph/model/models_gen.go"; \
+		diff -u internal/graph/schema.resolvers.go "$$review_dir/internal/graph/schema.resolvers.go"
+
+verify-integration:
+	$(GO_OFFLINE) go test -mod=readonly -tags integration -count=1 -v ./tests

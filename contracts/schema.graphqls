@@ -1,0 +1,116 @@
+"""UTC timestamp in the RFC 3339 profile."""
+scalar Time
+
+type Money {
+  amount: String!
+  currency: String!
+}
+
+type Category {
+  categoryId: ID!
+  name: String!
+}
+
+type Brand {
+  brandId: ID!
+  name: String!
+}
+
+type Product {
+  productId: ID!
+  categoryId: ID!
+  name: String!
+  description: String!
+  brandId: ID!
+  brandName: String!
+  listPrice: Money!
+}
+
+type StockItem {
+  productId: ID!
+  availableQuantity: Int!
+}
+
+type Customer {
+  customerId: ID!
+  displayName: String!
+}
+
+type CartLine {
+  productId: ID!
+  quantity: Int!
+  listPrice: Money!
+}
+
+type Cart {
+  customerId: ID!
+  lines: [CartLine!]!
+  estimatedTotal: Money!
+}
+
+type OrderLine {
+  productId: ID!
+  quantity: Int!
+  unitPrice: Money!
+}
+
+type Order {
+  orderId: ID!
+  customerId: ID!
+  placedAt: Time!
+  lines: [OrderLine!]!
+  total: Money!
+}
+
+type Payment {
+  orderId: ID!
+  capturedAmount: Money!
+  capturedAt: Time!
+}
+
+type ShipmentLine {
+  productId: ID!
+  quantity: Int!
+}
+
+type Shipment {
+  orderId: ID!
+  shipmentId: ID!
+  lines: [ShipmentLine!]!
+  dispatchedAt: Time!
+  deliveredAt: Time
+}
+
+type CategoryPage {
+  items: [Category!]!
+  nextCursor: String
+}
+
+type ProductPage {
+  items: [Product!]!
+  nextCursor: String
+}
+
+type OrderPage {
+  items: [Order!]!
+  nextCursor: String
+}
+
+type ShipmentPage {
+  items: [Shipment!]!
+  nextCursor: String
+}
+
+type Query {
+  categories(limit: Int, cursor: String): CategoryPage
+  brand(brandId: ID!): Brand
+  categoryProducts(categoryId: ID!, limit: Int, cursor: String): ProductPage
+  product(productId: ID!): Product
+  stock(productId: ID!): StockItem
+  customer(customerId: ID!): Customer
+  customerOrders(customerId: ID!, limit: Int, cursor: String): OrderPage
+  cart(customerId: ID!): Cart
+  order(orderId: ID!): Order
+  payment(orderId: ID!): Payment
+  orderShipments(orderId: ID!, limit: Int, cursor: String): ShipmentPage
+}

@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: parcel_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.runCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      MONGO_URL: mongodb://parcel_api:${MONGO_API_PASSWORD:?set MONGO_API_PASSWORD}@mongo:27017/parcel?authSource=parcel
+    ports:
+      - "127.0.0.1:${PARCEL_LOCAL_PORT:-8080}:8080"
+volumes:
+  mongo-data:
