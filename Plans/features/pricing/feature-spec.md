@@ -1,12 +1,12 @@
 ---
 name: "Pricing"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 02 · Read products with current prices
@@ -39,7 +39,7 @@ Initialize and seed Catalog and Pricing in disposable MongoDB. Through the runni
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, GraphQL SDL checks, the MongoDB query plan and key check, initialization and seed rerun and resume, and the hosted demo SKU and category page results. [Railway release checks](../../../factory/railway-release.md)
+The hosted product and category page both returned INR 500.00 for the demo SKU. Local checks verified price batching and the browse index. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -56,3 +56,8 @@ Use the shared `Money` definition and make the ISO 4217 code and precision data 
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for product and categoryProducts, including selected price batching.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

@@ -41,7 +41,7 @@ The seed loader validates all records before writing, upserts by business key, a
 
 ## Query the API
 
-Send `POST /graphql` to the local or hosted base URL. The query below returns the current demo SKU price and the captured order total.
+Send `POST /graphql` to the local or hosted base URL. The query below returns the current demo SKU price and the captured order total. [Hosted GraphQL endpoint](https://api-production-34be3a5a.up.railway.app/graphql) · [Railway verification](Plans/railway-release-evidence.md)
 
 ~~~sh
 curl -fsS "$PARCEL_URL/graphql" \

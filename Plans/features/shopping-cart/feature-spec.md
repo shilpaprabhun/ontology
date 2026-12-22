@@ -1,12 +1,12 @@
 ---
 name: "Shopping cart"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 04 · Quote a cart at current prices
@@ -39,7 +39,7 @@ Initialize and load the cart and its dependent fixtures into disposable MongoDB.
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization and seed rerun and resume, the empty and absent cart cases, the batched read, and the hosted demonstration quote. Record the stock case with Stock availability. [Railway release checks](../../../factory/railway-release.md)
+The hosted cart returned INR 1,000.00 and distinguished empty from absent carts. A local change to INR 550.00 made the quote INR 1,100.00. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -56,3 +56,8 @@ Shopping cart derives the estimate on read using current prices from Pricing. An
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for cart quotes and empty versus absent carts.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

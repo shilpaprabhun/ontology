@@ -1,12 +1,12 @@
 ---
 name: "Ordering"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 05 · Read orders at captured prices
@@ -39,7 +39,7 @@ Initialize and seed Customers, Catalog, Pricing, and Orders in disposable MongoD
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization and seed rerun and resume, history query plan and timestamp tie check, and hosted detail and history smoke results. Record the matched cart and order demonstration once Shopping cart is available. [Railway release checks](../../../factory/railway-release.md)
+Hosted order detail returned INR 900.00 and history pagination handled tied timestamps. A local price change preserved the historical amount. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -56,3 +56,8 @@ Ordering owns the historical unit price and derives merchandise totals from it. 
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for order detail, customerOrders and stable history cursors.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

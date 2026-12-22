@@ -1,12 +1,12 @@
 ---
 name: "Payment capture"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 07 · Read a captured payment
@@ -39,7 +39,7 @@ Initialize and seed Orders and Payments with their prerequisites. Read `order-de
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization, key and seed rerun and resume checks, and the hosted capture and missing payment results. [Railway release checks](../../../factory/railway-release.md)
+Hosted capture matched the order’s INR 900.00 total and the unpaid order returned a null payment. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -56,3 +56,8 @@ Payment represents one successful full capture. Use the historical order total t
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for payment lookup and absent captures.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

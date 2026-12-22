@@ -1,13 +1,13 @@
 ---
 name: "Stock availability"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
-feature_spec_version: "2.0.0"
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
+feature_spec_version: "2.0.1"
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # Stock availability tasks
@@ -69,3 +69,9 @@ Parent [Stock availability feature spec](feature-spec.md). Use the [task issue t
 - **Date.** 2026-12-06
 - **Feature spec.** [2.0.0](feature-spec.md#version-200)
 - **Summary.** Updated contract, resolver and verification tasks for stock and the distinction between zero quantity and an unknown SKU.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Feature spec.** [2.0.1](feature-spec.md#version-201)
+- **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)

@@ -11,7 +11,7 @@ export default defineRailway(() => {
   const mongo = service("mongo", {
     source: image("mongo:8.0"),
     start: "docker-entrypoint.sh mongod --bind_ip_all --ipv6 --setParameter indexBuildMinAvailableDiskSpaceMB=100",
-    deploy: { requiredMountPath: "/data/db", sleepApplication: true },
+    deploy: { sleepApplication: true },
     env: {
       MONGO_INITDB_ROOT_USERNAME: "parcel_admin",
       MONGO_INITDB_ROOT_PASSWORD: setSecrets && rootPassword

@@ -1,6 +1,6 @@
 # Feature specs
 
-A **Feature** is one shippable capability owned by one bounded context. Its **feature spec** describes the outcome, scope, dependencies, and integrated acceptance. A **Task** is a smaller, assignable change that contributes to that feature. Use its task ID when opening an issue or PR with the [work item template](../../factory/work-item.md). The specs and task lists are proposed for scope review. [Implementation plan](../implementation-plan.md)
+A **Feature** is one shippable capability owned by one bounded context. Its **feature spec** describes the outcome, scope, dependencies, and integrated acceptance. A **Task** is a smaller, assignable change that contributes to that feature. Use its task ID when opening an issue or PR with the [work item template](../../factory/work-item.md). The specs and task lists record the deployed scopes and link to the verification evidence. [Implementation plan](../implementation-plan.md) · [Railway release evidence](../railway-release-evidence.md)
 
 ## Delivery order
 

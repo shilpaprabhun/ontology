@@ -77,7 +77,7 @@ Deploy the same Go image to one Railway project with a private single-node Mongo
 
 **Review check** — Run deployed smoke checks separately from `make verify`. Check a process health endpoint and a seeded GraphQL query, then confirm the data survives a service restart. Let outbound traffic stop, verify the services sleep, and post the same query to wake them and verify the expected record. Configure the Go driver to stop background database traffic while idle and verify that behavior on the deployed service. Record the cold-read time and check usage against the shared $5 monthly credit. [Railway Free limits](https://docs.railway.com/pricing/free-plan) · [Railway idle detection](https://docs.railway.com/deployments/serverless)
 
-**Approval requested** for the proposed feature sequence and acceptance criteria. Review begins with the domain vocabulary, schema dictionary, and GraphQL contract. Implementation and deployment follow approval.
+The completed deployment and acceptance checks are recorded in the [Railway release evidence](railway-release-evidence.md).
 
 ## Planning verification · 2026-12-06
 

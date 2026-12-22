@@ -1,12 +1,12 @@
 ---
 name: "Stock availability"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 06 · Read available stock for a SKU
@@ -38,7 +38,7 @@ Seed catalog and stock using the real commands. Check the seeded quantity `7`, s
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization, key and seed rerun and resume checks, and the hosted sold-out response. Record the cross-context cart and stock check once both cards are available. [Railway release checks](../../../factory/railway-release.md)
+The hosted sold-out SKU returned zero. The local cart comparison preserved the available quantity of seven. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -55,3 +55,8 @@ The single stock record represents the shop’s available quantity per SKU. Cart
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for stock and the distinction between zero quantity and an unknown SKU.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

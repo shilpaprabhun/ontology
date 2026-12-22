@@ -1,12 +1,12 @@
 ---
 name: "Product catalog"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 01 · Browse categories and read brands
@@ -40,7 +40,7 @@ Use the real initializer and loader against disposable MongoDB. Launch the Go im
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, `go test -race ./...`, the Compose initialization, seed rerun and resume, the query checks, and Railway preview, health, seeded brand read, restart persistence, and rollback evidence. [Railway release checks](../../../factory/railway-release.md)
+Hosted category pagination and the Demo Brand lookup passed. Local checks also verified MongoDB readiness loss and recovery. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -57,3 +57,8 @@ Use the Go version in go.mod. Confirm shared pagination and query limits, readin
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for category pages, brand lookup and the shared GraphQL runtime.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

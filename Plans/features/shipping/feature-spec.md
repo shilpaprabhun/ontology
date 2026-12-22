@@ -1,12 +1,12 @@
 ---
 name: "Shipping"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 08 · Read an order’s dispatches
@@ -39,7 +39,7 @@ Seed the shipped, paid awaiting dispatch, and missing-order cases with the other
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization, query plan, key and seed rerun and resume checks, hosted dispatch results, and the local and hosted full-spike evidence. [Railway release checks](../../../factory/railway-release.md)
+Hosted reads returned the two individual one-unit shipments, an empty page for a paid order awaiting dispatch, and null for a missing parent. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -56,3 +56,8 @@ Calculate dispatch progress from the ordered and dispatched quantities for valid
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for orderShipments, nullable delivery times and full-spike query coverage.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

@@ -1,12 +1,12 @@
 ---
 name: "Shopper profiles"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # 03 · Read a shopper profile
@@ -38,7 +38,7 @@ Initialize and seed Customers with the shared commands. Start the API with its r
 
 ## Verification evidence
 
-Pending implementation. Record `make verify`, MongoDB initialization, key and seed rerun and resume checks, and the hosted demonstration profile result. [Railway release checks](../../../factory/railway-release.md)
+The hosted journey read Demo Shopper, and the deterministic seed verified all 1,000 customer records on readback. [Railway release evidence](../../railway-release-evidence.md)
 
 ## Decisions
 
@@ -55,3 +55,8 @@ A Customer can have zero or one cart and zero or more orders. Those records belo
 
 - **Date.** 2026-12-06
 - **Summary.** Revised the public contract and acceptance cases for customer lookup and unknown IDs.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)

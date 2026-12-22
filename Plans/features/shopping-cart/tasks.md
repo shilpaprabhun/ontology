@@ -1,13 +1,13 @@
 ---
 name: "Shopping cart"
 written: "2026-12-05"
-last_updated: "2026-12-06"
-version: "2.0.0"
-status: Defined
-feature_spec_version: "2.0.0"
+last_updated: "2026-12-22"
+version: "2.0.1"
+status: Deployed
+feature_spec_version: "2.0.1"
 validation:
   status: validated
-  date: "2026-12-06"
+  date: "2026-12-22"
 ---
 
 # Shopping cart tasks
@@ -76,3 +76,9 @@ Parent [Shopping cart feature spec](feature-spec.md). Use the [task issue templa
 - **Date.** 2026-12-06
 - **Feature spec.** [2.0.0](feature-spec.md#version-200)
 - **Summary.** Updated contract, resolver and verification tasks for cart quotes and empty versus absent carts.
+
+### Version 2.0.1
+
+- **Date.** 2026-12-22
+- **Feature spec.** [2.0.1](feature-spec.md#version-201)
+- **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)
