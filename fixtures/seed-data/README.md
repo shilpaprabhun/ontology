@@ -21,7 +21,7 @@ Each file holds one MongoDB collection, with one record per line. The fields are
 | [payments.json](payments.json) | 59 | Order |
 | [shipments.json](shipments.json) | 61 | Order, products |
 
-After an edit, run `make verify`. It rejects a broken link or rule, and checks the record counts.
+After an edit, run `make verify`. It rejects a broken link or rule, and checks the record counts. Then load the files with `./scripts/reseed.sh local` or `make seed-railway`. Both delete records that are not in these files.
 
 ## Records the tests rely on
 

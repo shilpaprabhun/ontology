@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := verify
-.PHONY: verify verify-factory verify-go verify-schema verify-integration
+.PHONY: verify verify-factory verify-go verify-schema verify-integration seed-railway
 
 FACTORY_FILES := AGENTS.md Makefile factory/README.md factory/work-item.md \
 	factory/railway-release.md contracts/README.md fixtures/README.md tests/README.md \
@@ -48,3 +48,7 @@ verify-schema:
 
 verify-integration:
 	$(GO_OFFLINE) go test -mod=readonly -tags integration -count=1 -v ./tests
+
+seed-railway:
+	./scripts/reseed.sh railway
+	PARCEL_TEST_URL=https://api-production-34be3a5a.up.railway.app $(MAKE) verify-integration

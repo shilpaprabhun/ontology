@@ -13,3 +13,9 @@ Use these checks for deployment changes in the [implementation plan](../Plans/im
 1. Confirm Railway activated the intended revision. Through the intended access path, check the health endpoint and a seeded GraphQL query. Assert HTTP success, the absence of GraphQL errors, the selected data fields, and a fixed business value from the [seed cases](../fixtures/README.md).
 2. In the verification environment, repeat the seeded query after the planned restart and compare the result. If app sleep is enabled, observe sleep and issue the seeded query again. Record whether it wakes successfully, the response latency, and usage against the agreed budget. [Railway Serverless](https://docs.railway.com/deployments/serverless)
 3. If a release smoke check fails, record the request and deployment ID with credentials and customer payloads redacted. Follow the agreed rollback procedure and repeat the same check on the restored deployment.
+
+## Reseed the database
+
+Run `make seed-railway` to make the production database match [fixtures/seed-data](../fixtures/seed-data/README.md) exactly. It deletes records that are not in those files, then runs the integration suite against the hosted API. It can be rerun at any time, including after an interrupted run. Pass `make verify` and try `./scripts/reseed.sh local` first.
+
+The command needs Go, the Railway CLI signed in with `railway login`, and an SSH key registered with `railway ssh keys`. The [script](../scripts/reseed.sh) runs the Go loader inside the private MongoDB container. A temporary database user limited to the `parcel` data does the writing and is removed afterwards. It leaves the deployed API, the stored passwords and the volume as they are. [Railway SSH](https://docs.railway.com/cli/ssh)

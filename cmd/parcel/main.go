@@ -15,6 +15,7 @@ import (
 	"github.com/shilpaprabhun/ontology/fixtures"
 	"github.com/shilpaprabhun/ontology/internal/graph"
 	"github.com/shilpaprabhun/ontology/internal/mongostore"
+	"github.com/shilpaprabhun/ontology/internal/shop"
 )
 
 func main() {
@@ -27,7 +28,7 @@ func main() {
 
 func run(logger *slog.Logger, args []string) error {
 	if len(args) != 1 {
-		return errors.New("usage: parcel serve|provision|init|seed|check-seed|bootstrap")
+		return errors.New("usage: parcel serve|provision|init|seed|reseed|check-seed|bootstrap")
 	}
 	uri := os.Getenv("MONGO_URL")
 	if uri == "" {
@@ -70,7 +71,9 @@ func run(logger *slog.Logger, args []string) error {
 	case "init":
 		err = db.Initialize(ctx)
 	case "seed":
-		err = seed(ctx, db)
+		err = seed(ctx, db.Seed)
+	case "reseed":
+		err = seed(ctx, db.Reseed)
 	case "check-seed":
 		data, readErr := fixtures.Seed()
 		if readErr != nil {
@@ -86,12 +89,12 @@ func run(logger *slog.Logger, args []string) error {
 	return err
 }
 
-func seed(ctx context.Context, store *mongostore.Store) error {
+func seed(ctx context.Context, load func(context.Context, shop.Dataset) error) error {
 	data, err := fixtures.Seed()
 	if err != nil {
 		return err
 	}
-	return store.Seed(ctx, data)
+	return load(ctx, data)
 }
 
 func bootstrap(ctx context.Context, database string, logger *slog.Logger) error {
@@ -100,7 +103,7 @@ func bootstrap(ctx context.Context, database string, logger *slog.Logger) error 
 		run            func(*mongostore.Store) error
 	}{
 		{"initialize", "MONGO_INIT_URL", func(store *mongostore.Store) error { return store.Initialize(ctx) }},
-		{"seed", "MONGO_SEED_URL", func(store *mongostore.Store) error { return seed(ctx, store) }},
+		{"seed", "MONGO_SEED_URL", func(store *mongostore.Store) error { return seed(ctx, store.Seed) }},
 	}
 	for _, step := range steps {
 		uri := os.Getenv(step.variable)

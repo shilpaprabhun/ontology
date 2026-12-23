@@ -38,7 +38,7 @@ docker compose up -d api
 PARCEL_TEST_URL=http://127.0.0.1:8080 make verify-integration
 ~~~
 
-The seed loader validates all records before writing, upserts by business key, and verifies the stored records on readback. Rerun `init` or `seed` after an interrupted run. The seed command never deletes records, so clear a database that holds a different seed before loading this one. `parcel check-seed` verifies the complete dataset with a read-only credential.
+The seed loader validates all records before writing, upserts by business key, and verifies the stored records on readback. Rerun `init` or `seed` after an interrupted run. The seed command never deletes records. After you change the seed files, run `./scripts/reseed.sh local` to make the local database match them exactly, or `make seed-railway` for the [Railway database](factory/railway-release.md#reseed-the-database). `parcel check-seed` verifies the complete dataset with a read-only credential.
 
 ## Query the API
 

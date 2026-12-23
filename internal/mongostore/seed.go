@@ -10,7 +10,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-func load[T any](ctx context.Context, collection *mongo.Collection, data []T, filter func(T) bson.D) error {
+func load[T any](ctx context.Context, collection *mongo.Collection, data []T, filter func(T) bson.D, replace bool) error {
 	const batchSize = 500
 	for start := 0; start < len(data); start += batchSize {
 		end := min(start+batchSize, len(data))
@@ -22,6 +22,20 @@ func load[T any](ctx context.Context, collection *mongo.Collection, data []T, fi
 			return fmt.Errorf("seed %s: %w", collection.Name(), err)
 		}
 	}
+	if !replace {
+		return nil
+	}
+	others := bson.D{}
+	if len(data) > 0 {
+		keep := make(bson.A, 0, len(data))
+		for _, value := range data {
+			keep = append(keep, filter(value))
+		}
+		others = bson.D{{Key: "$nor", Value: keep}}
+	}
+	if _, err := collection.DeleteMany(ctx, others); err != nil {
+		return fmt.Errorf("remove other %s: %w", collection.Name(), err)
+	}
 	return nil
 }
 
@@ -29,39 +43,49 @@ func shipmentKey(row shop.Shipment) bson.D {
 	return bson.D{{Key: "orderId", Value: row.OrderID}, {Key: "shipmentId", Value: row.ID}}
 }
 
+// Seed writes the dataset and leaves any other records in place.
 func (s *Store) Seed(ctx context.Context, data shop.Dataset) error {
+	return s.seed(ctx, data, false)
+}
+
+// Reseed writes the dataset and deletes every other record in its collections.
+func (s *Store) Reseed(ctx context.Context, data shop.Dataset) error {
+	return s.seed(ctx, data, true)
+}
+
+func (s *Store) seed(ctx context.Context, data shop.Dataset, replace bool) error {
 	if err := data.Validate(); err != nil {
 		return err
 	}
 	steps := []func() error{
 		func() error {
-			return load(ctx, s.db.Collection("categories"), data.Categories, func(row shop.Category) bson.D { return key("categoryId", row.ID) })
+			return load(ctx, s.db.Collection("categories"), data.Categories, func(row shop.Category) bson.D { return key("categoryId", row.ID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("brands"), data.Brands, func(row shop.Brand) bson.D { return key("brandId", row.ID) })
+			return load(ctx, s.db.Collection("brands"), data.Brands, func(row shop.Brand) bson.D { return key("brandId", row.ID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("customers"), data.Customers, func(row shop.Customer) bson.D { return key("customerId", row.ID) })
+			return load(ctx, s.db.Collection("customers"), data.Customers, func(row shop.Customer) bson.D { return key("customerId", row.ID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("products"), data.Products, func(row shop.Product) bson.D { return key("productId", row.ID) })
+			return load(ctx, s.db.Collection("products"), data.Products, func(row shop.Product) bson.D { return key("productId", row.ID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("prices"), data.Prices, func(row shop.Price) bson.D { return key("productId", row.ProductID) })
+			return load(ctx, s.db.Collection("prices"), data.Prices, func(row shop.Price) bson.D { return key("productId", row.ProductID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("stock"), data.Stock, func(row shop.Stock) bson.D { return key("productId", row.ProductID) })
+			return load(ctx, s.db.Collection("stock"), data.Stock, func(row shop.Stock) bson.D { return key("productId", row.ProductID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("carts"), data.Carts, func(row shop.Cart) bson.D { return key("customerId", row.CustomerID) })
+			return load(ctx, s.db.Collection("carts"), data.Carts, func(row shop.Cart) bson.D { return key("customerId", row.CustomerID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("orders"), data.Orders, func(row shop.Order) bson.D { return key("orderId", row.ID) })
+			return load(ctx, s.db.Collection("orders"), data.Orders, func(row shop.Order) bson.D { return key("orderId", row.ID) }, replace)
 		},
 		func() error {
-			return load(ctx, s.db.Collection("payments"), data.Payments, func(row shop.Payment) bson.D { return key("orderId", row.OrderID) })
+			return load(ctx, s.db.Collection("payments"), data.Payments, func(row shop.Payment) bson.D { return key("orderId", row.OrderID) }, replace)
 		},
-		func() error { return load(ctx, s.db.Collection("shipments"), data.Shipments, shipmentKey) },
+		func() error { return load(ctx, s.db.Collection("shipments"), data.Shipments, shipmentKey, replace) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
