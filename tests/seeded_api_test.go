@@ -62,51 +62,51 @@ func TestSeededAPI(t *testing.T) {
 
 	t.Run("shopper journey across all contexts", func(t *testing.T) {
 		got := query(t, `query SeededShopper($customer:ID!, $order:ID!, $product:ID!) {
-			brand(brandId:"brand-demo"){ brandId name }
+			brand(brandId:"brand-nivia"){ brandId name }
 			categories(limit:2){ items{categoryId} }
 			product(productId:$product){productId brandName listPrice{amount currency}}
-			categoryProducts(categoryId:"cat-000",limit:100){items{productId listPrice{amount currency}}}
-			stock(productId:"sku-sold-out"){availableQuantity}
+			categoryProducts(categoryId:"cat-sports",limit:100){items{productId listPrice{amount currency}}}
+			stock(productId:"sku-google-pixel-8a-128gb"){availableQuantity}
 			customer(customerId:$customer){displayName}
 			cart(customerId:$customer){lines{productId quantity} estimatedTotal{amount currency}}
 			order(orderId:$order){orderId total{amount currency} lines{productId quantity unitPrice{amount currency}}}
 			customerOrders(customerId:$customer){items{orderId}}
 			payment(orderId:$order){capturedAmount{amount currency}}
 			orderShipments(orderId:$order){items{shipmentId deliveredAt lines{productId quantity}}}
-		}`, map[string]any{"customer": "customer-demo", "order": "order-demo", "product": "sku-demo"})
+		}`, map[string]any{"customer": "customer-1001", "order": "order-1050", "product": "sku-nivia-storm-football-5"})
 		category := got["categoryProducts"].(map[string]any)
 		var demo any
 		for _, item := range category["items"].([]any) {
 			product := item.(map[string]any)
-			if product["productId"] == "sku-demo" {
+			if product["productId"] == "sku-nivia-storm-football-5" {
 				demo = product
 			}
 		}
-		assertJSON(t, demo, `{"productId":"sku-demo","listPrice":{"amount":"500.00","currency":"INR"}}`)
+		assertJSON(t, demo, `{"productId":"sku-nivia-storm-football-5","listPrice":{"amount":"500.00","currency":"INR"}}`)
 		delete(got, "categoryProducts")
 		assertJSON(t, got, `{
-			"brand":{"brandId":"brand-demo","name":"Demo Brand"},
-			"categories":{"items":[{"categoryId":"cat-000"},{"categoryId":"cat-001"}]},
-			"product":{"productId":"sku-demo","brandName":"Demo Brand","listPrice":{"amount":"500.00","currency":"INR"}},
+			"brand":{"brandId":"brand-nivia","name":"Nivia"},
+			"categories":{"items":[{"categoryId":"cat-appliances"},{"categoryId":"cat-audio"}]},
+			"product":{"productId":"sku-nivia-storm-football-5","brandName":"Nivia","listPrice":{"amount":"500.00","currency":"INR"}},
 			"stock":{"availableQuantity":0},
-			"customer":{"displayName":"Demo Shopper"},
-			"cart":{"lines":[{"productId":"sku-demo","quantity":2}],"estimatedTotal":{"amount":"1000.00","currency":"INR"}},
-			"order":{"orderId":"order-demo","total":{"amount":"900.00","currency":"INR"},"lines":[{"productId":"sku-demo","quantity":2,"unitPrice":{"amount":"450.00","currency":"INR"}}]},
-			"customerOrders":{"items":[{"orderId":"order-demo"}]},
+			"customer":{"displayName":"Ananya Iyer"},
+			"cart":{"lines":[{"productId":"sku-nivia-storm-football-5","quantity":2}],"estimatedTotal":{"amount":"1000.00","currency":"INR"}},
+			"order":{"orderId":"order-1050","total":{"amount":"900.00","currency":"INR"},"lines":[{"productId":"sku-nivia-storm-football-5","quantity":2,"unitPrice":{"amount":"450.00","currency":"INR"}}]},
+			"customerOrders":{"items":[{"orderId":"order-1050"}]},
 			"payment":{"capturedAmount":{"amount":"900.00","currency":"INR"}},
-			"orderShipments":{"items":[{"shipmentId":"shipment-a","deliveredAt":"2026-12-07T09:30:00Z","lines":[{"productId":"sku-demo","quantity":1}]},{"shipmentId":"shipment-b","deliveredAt":null,"lines":[{"productId":"sku-demo","quantity":1}]}]}
+			"orderShipments":{"items":[{"shipmentId":"shipment-a","deliveredAt":"2026-12-07T09:30:00Z","lines":[{"productId":"sku-nivia-storm-football-5","quantity":1}]},{"shipmentId":"shipment-b","deliveredAt":null,"lines":[{"productId":"sku-nivia-storm-football-5","quantity":1}]}]}
 		}`)
 	})
 	t.Run("empty and absent reads", func(t *testing.T) {
 		got := query(t, `{
-			emptyProducts:categoryProducts(categoryId:"cat-empty"){items{productId} nextCursor}
+			emptyProducts:categoryProducts(categoryId:"cat-musical-instruments"){items{productId} nextCursor}
 			missingCategory:categoryProducts(categoryId:"unknown"){items{productId}}
-			emptyOrders:customerOrders(customerId:"customer-no-orders"){items{orderId}}
+			emptyOrders:customerOrders(customerId:"customer-1040"){items{orderId}}
 			missingCustomer:customerOrders(customerId:"unknown"){items{orderId}}
-			emptyCart:cart(customerId:"customer-0550"){lines{quantity} estimatedTotal{amount currency}}
-			missingCart:cart(customerId:"customer-no-orders"){customerId}
-			missingPayment:payment(orderId:"order-2400"){orderId}
-			emptyShipments:orderShipments(orderId:"order-1800"){items{shipmentId}}
+			emptyCart:cart(customerId:"customer-1012"){lines{quantity} estimatedTotal{amount currency}}
+			missingCart:cart(customerId:"customer-1040"){customerId}
+			missingPayment:payment(orderId:"order-1060"){orderId}
+			emptyShipments:orderShipments(orderId:"order-1056"){items{shipmentId}}
 			missingShipmentParent:orderShipments(orderId:"unknown"){items{shipmentId}}
 		}`, nil)
 		assertJSON(t, got, `{"emptyProducts":{"items":[],"nextCursor":null},"missingCategory":null,
@@ -120,12 +120,12 @@ func TestSeededAPI(t *testing.T) {
 			field, operation, first, second string
 		}{
 			{"categories", `query Page($cursor:String) { categories(limit:2,cursor:$cursor) { items{categoryId} nextCursor } }`,
-				`[{"categoryId":"cat-000"},{"categoryId":"cat-001"}]`, `[{"categoryId":"cat-002"},{"categoryId":"cat-003"}]`},
-			{"categoryProducts", `query Page($cursor:String) { categoryProducts(categoryId:"cat-000",limit:2,cursor:$cursor) { items{productId} nextCursor } }`,
-				`[{"productId":"sku-0019"},{"productId":"sku-0038"}]`, `[{"productId":"sku-0057"},{"productId":"sku-0076"}]`},
-			{"customerOrders", `query Page($cursor:String) { customerOrders(customerId:"customer-tied-orders",limit:2,cursor:$cursor) { items{orderId} nextCursor } }`,
-				`[{"orderId":"ord-b"},{"orderId":"ord-a"}]`, `[{"orderId":"ord-c"}]`},
-			{"orderShipments", `query Page($cursor:String) { orderShipments(orderId:"order-demo",limit:1,cursor:$cursor) { items{shipmentId} nextCursor } }`,
+				`[{"categoryId":"cat-appliances"},{"categoryId":"cat-audio"}]`, `[{"categoryId":"cat-beauty"},{"categoryId":"cat-books"}]`},
+			{"categoryProducts", `query Page($cursor:String) { categoryProducts(categoryId:"cat-sports",limit:2,cursor:$cursor) { items{productId} nextCursor } }`,
+				`[{"productId":"sku-boldfit-yoga-mat-6mm"},{"productId":"sku-decathlon-domyos-dumbbells-10kg"}]`, `[{"productId":"sku-nivia-storm-football-5"},{"productId":"sku-sg-kashmir-willow-bat"}]`},
+			{"customerOrders", `query Page($cursor:String) { customerOrders(customerId:"customer-1002",limit:2,cursor:$cursor) { items{orderId} nextCursor } }`,
+				`[{"orderId":"order-1039"},{"orderId":"order-1038"}]`, `[{"orderId":"order-1037"},{"orderId":"order-1027"}]`},
+			{"orderShipments", `query Page($cursor:String) { orderShipments(orderId:"order-1050",limit:1,cursor:$cursor) { items{shipmentId} nextCursor } }`,
 				`[{"shipmentId":"shipment-a"}]`, `[{"shipmentId":"shipment-b"}]`},
 		}
 		for _, tc := range cases {

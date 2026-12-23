@@ -3,74 +3,74 @@ package shop
 import "time"
 
 type Category struct {
-	ID   string `bson:"categoryId"`
-	Name string
+	ID   string `bson:"categoryId" json:"categoryId"`
+	Name string `json:"name"`
 }
 
 type Brand struct {
-	ID   string `bson:"brandId"`
-	Name string
+	ID   string `bson:"brandId" json:"brandId"`
+	Name string `json:"name"`
 }
 
 type Product struct {
-	ID          string `bson:"productId"`
-	CategoryID  string `bson:"categoryId"`
-	Name        string
-	Description string
-	BrandID     string `bson:"brandId"`
-	BrandName   string `bson:"brandName"`
+	ID          string `bson:"productId" json:"productId"`
+	CategoryID  string `bson:"categoryId" json:"categoryId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	BrandID     string `bson:"brandId" json:"brandId"`
+	BrandName   string `bson:"brandName" json:"brandName"`
 }
 
 type Price struct {
-	ProductID string `bson:"productId"`
-	ListPrice Money  `bson:"listPrice"`
+	ProductID string `bson:"productId" json:"productId"`
+	ListPrice Money  `bson:"listPrice" json:"listPrice"`
 }
 
 type Customer struct {
-	ID          string `bson:"customerId"`
-	DisplayName string `bson:"displayName"`
+	ID          string `bson:"customerId" json:"customerId"`
+	DisplayName string `bson:"displayName" json:"displayName"`
 }
 
 type Selection struct {
-	ProductID string `bson:"productId"`
-	Quantity  int
+	ProductID string `bson:"productId" json:"productId"`
+	Quantity  int    `json:"quantity"`
 }
 
 type Cart struct {
-	CustomerID string `bson:"customerId"`
-	Lines      []Selection
+	CustomerID string      `bson:"customerId" json:"customerId"`
+	Lines      []Selection `json:"lines"`
 }
 
 type OrderLine struct {
-	ProductID string `bson:"productId"`
-	Quantity  int
-	UnitPrice Money `bson:"unitPrice"`
+	ProductID string `bson:"productId" json:"productId"`
+	Quantity  int    `json:"quantity"`
+	UnitPrice Money  `bson:"unitPrice" json:"unitPrice"`
 }
 
 type Order struct {
-	ID         string    `bson:"orderId"`
-	CustomerID string    `bson:"customerId"`
-	PlacedAt   time.Time `bson:"placedAt"`
-	Lines      []OrderLine
+	ID         string      `bson:"orderId" json:"orderId"`
+	CustomerID string      `bson:"customerId" json:"customerId"`
+	PlacedAt   time.Time   `bson:"placedAt" json:"placedAt"`
+	Lines      []OrderLine `json:"lines"`
 }
 
 type Stock struct {
-	ProductID         string `bson:"productId"`
-	AvailableQuantity int    `bson:"availableQuantity"`
+	ProductID         string `bson:"productId" json:"productId"`
+	AvailableQuantity int    `bson:"availableQuantity" json:"availableQuantity"`
 }
 
 type Payment struct {
-	OrderID        string    `bson:"orderId"`
-	CapturedAmount Money     `bson:"capturedAmount"`
-	CapturedAt     time.Time `bson:"capturedAt"`
+	OrderID        string    `bson:"orderId" json:"orderId"`
+	CapturedAmount Money     `bson:"capturedAmount" json:"capturedAmount"`
+	CapturedAt     time.Time `bson:"capturedAt" json:"capturedAt"`
 }
 
 type Shipment struct {
-	OrderID      string `bson:"orderId"`
-	ID           string `bson:"shipmentId"`
-	Lines        []Selection
-	DispatchedAt time.Time  `bson:"dispatchedAt"`
-	DeliveredAt  *time.Time `bson:"deliveredAt,omitempty"`
+	OrderID      string      `bson:"orderId" json:"orderId"`
+	ID           string      `bson:"shipmentId" json:"shipmentId"`
+	Lines        []Selection `json:"lines"`
+	DispatchedAt time.Time   `bson:"dispatchedAt" json:"dispatchedAt"`
+	DeliveredAt  *time.Time  `bson:"deliveredAt,omitempty" json:"deliveredAt,omitempty"`
 }
 
 type Dataset struct {

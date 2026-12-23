@@ -1,13 +1,13 @@
 ---
 name: "Product catalog"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
-feature_spec_version: "2.0.1"
+feature_spec_version: "2.1.0"
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # Product catalog tasks
@@ -45,7 +45,7 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 ### F01-T05 Generate and load catalog fixtures
 
 - **Depends on.** F01-T03 and F01-T04.
-- **Deliverable.** Generate stable IDs for 20 categories, 25 brands, and 500 products, including an empty category and the demo SKU. Write dependencies before products.
+- **Deliverable.** Generate stable IDs for 20 categories, 82 brands, and 114 products, including an empty category and the demo SKU. Write dependencies before products.
 - **Practices.** Validate the batch before writing and retry by business key. Use a deterministic seed and a scoped loader credential.
 - **Checks.** Unit-test deterministic generation and counts. Interrupt a component load after parent writes, then rerun and verify counts and records match a clean load.
 
@@ -61,7 +61,7 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 - **Depends on.** F01-T02 and F01-T03.
 - **Deliverable.** Read a brand by its business key and return the ID and name.
 - **Practices.** Project contract fields, propagate request context, and use the agreed error response.
-- **Checks.** Query the GraphQL handler with brand-demo, a missing brand returning null, and an injected lookup error with the documented field error and path.
+- **Checks.** Query the GraphQL handler with brand-nivia, a missing brand returning null, and an injected lookup error with the documented field error and path.
 
 ### F01-T08 Wire the Go service lifecycle
 
@@ -96,7 +96,7 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 - **Depends on.** F01-T10 and F01-T11.
 - **Deliverable.** Release the verified image and run the catalog initializer and seed as one-off Go commands.
 - **Practices.** Use the Railway release checks. Record the revision, environment, access path, and previous image rollback with the database volume retained.
-- **Checks.** Through the agreed access path, verify readiness and brand-demo with Demo Brand. After the planned restart, repeat the same brand read and record persistence.
+- **Checks.** Through the agreed access path, verify readiness and brand-nivia with Nivia. After the planned restart, repeat the same brand read and record persistence.
 
 ## Change history
 
@@ -117,3 +117,9 @@ Parent [Product catalog feature spec](feature-spec.md). Use the [task issue temp
 - **Date.** 2026-12-22
 - **Feature spec.** [2.0.1](feature-spec.md#version-201)
 - **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Feature spec.** [2.1.0](feature-spec.md#version-210)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

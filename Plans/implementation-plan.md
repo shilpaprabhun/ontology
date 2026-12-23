@@ -45,11 +45,11 @@ Map the ten collections and three embedded line types to MongoDB documents. Spec
 
 **Review check** — Run initialization twice against local MongoDB. Verify unique keys reject duplicates. Inspect query plans for category browsing, customer order history, and split shipments. Confirm pagination remains stable when two orders share a timestamp.
 
-### 3. Generate and ingest synthetic data
+### 3. Prepare and ingest synthetic data
 
 Seed tooling owns this phase. It uses the contracts and collections from phases 1 and 2.
 
-Build a Go seed command with fixed inputs, stable IDs, and repeatable writes. Validate the generated records and cross-record rules before loading. Load referenced records first and read them back to check counts and totals. Give the loader its own database credential.
+Build a Go seed command with fixed inputs, stable IDs, and repeatable writes. Validate the seed records and cross-record rules before loading. Load referenced records first and read them back to check counts and totals. Give the loader its own database credential.
 
 **Review check** — A second load reproduces the same records and counts. A partial load can resume. The expected cart total, historical payment, and quantities shipped match the independently specified [seed cases](../fixtures/README.md).
 

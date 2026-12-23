@@ -7,6 +7,7 @@ Pick & Parcel is an e-commerce ontology spike. Its demonstration follows one sho
 - [Domain model](contracts/domain-model.md) owns the vocabulary, bounded contexts, entity relationships, cardinalities, and business rules.
 - [Entity schemas and storage](contracts/schemas.md) owns the field dictionary, shared types, document shapes, and collection keys.
 - [GraphQL read contract](contracts/graphql-api.md) defines the eleven query fields, their read paths, pagination, and response behavior.
+- [Seed data](fixtures/seed-data/README.md) holds the store records that the seed command loads.
 - [Seed dataset and examples](fixtures/README.md) owns the target volumes and the expected results for the demonstration.
 - [Implementation plan](Plans/implementation-plan.md) describes the phased implementation and acceptance checks for review.
 - [Feature specs and tasks](Plans/features/README.md) describe the delivery slices, their implementation tasks, and integration checks.
@@ -37,14 +38,14 @@ docker compose up -d api
 PARCEL_TEST_URL=http://127.0.0.1:8080 make verify-integration
 ~~~
 
-The seed loader validates all records before writing, upserts by business key, and verifies the stored records on readback. Rerun `init` or `seed` after an interrupted run. `parcel check-seed` verifies the complete dataset with a read-only credential.
+The seed loader validates all records before writing, upserts by business key, and verifies the stored records on readback. Rerun `init` or `seed` after an interrupted run. The seed command never deletes records, so clear a database that holds a different seed before loading this one. `parcel check-seed` verifies the complete dataset with a read-only credential.
 
 ## Query the API
 
-Send `POST /graphql` to the local or hosted base URL. The query below returns the current demo SKU price and the captured order total. [Hosted GraphQL endpoint](https://api-production-34be3a5a.up.railway.app/graphql) · [Railway verification](Plans/railway-release-evidence.md)
+Send `POST /graphql` to the local or hosted base URL. The hosted copy still holds the [earlier seed data](Plans/railway-release-evidence.md), so the IDs below work only against the local service until it is reseeded. The query below returns the current football price and the captured order total. [Hosted GraphQL endpoint](https://api-production-34be3a5a.up.railway.app/graphql) · [Railway verification](Plans/railway-release-evidence.md)
 
 ~~~sh
 curl -fsS "$PARCEL_URL/graphql" \
   -H 'Content-Type: application/json' \
-  -d '{"query":"{ product(productId:\"sku-demo\"){listPrice{amount currency}} order(orderId:\"order-demo\"){total{amount currency}} }"}'
+  -d '{"query":"{ product(productId:\"sku-nivia-storm-football-5\"){listPrice{amount currency}} order(orderId:\"order-1050\"){total{amount currency}} }"}'
 ~~~

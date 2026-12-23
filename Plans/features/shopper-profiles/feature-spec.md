@@ -1,12 +1,12 @@
 ---
 name: "Shopper profiles"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # 03 · Read a shopper profile
@@ -18,7 +18,7 @@ Shopper profiles owns Customer. A caller can retrieve a seeded shopper’s ID an
 ## Scope and dependencies
 
 - **Contract and API.** Add `Query.customer` to the GraphQL schema and the Go service. Read the Customers collection by its business key and project `customerId` and `displayName`.
-- **Database and ingestion.** Initialize Customers with a unique `customerId` and its document validator. Seed 1,000 shoppers with stable IDs and synthetic names. Include the demonstration shopper and a shopper intended to have no orders. Load shoppers before dependent carts and orders.
+- **Database and ingestion.** Initialize Customers with a unique `customerId` and its document validator. Seed 40 shoppers with stable IDs and synthetic names. Include the demonstration shopper and a shopper intended to have no orders. Load shoppers before dependent carts and orders.
 - **Deployment.** Run the Customers initialization and seed using the shared Go one-offs. Release the new query field in the shared image and smoke-check the demonstration shopper by ID.
 - **Dependencies.** Product catalog supplies the shared runtime and deployment configuration.
 
@@ -28,13 +28,13 @@ Shopper profiles owns Customer. A caller can retrieve a seeded shopper’s ID an
 
 ## Acceptance cases
 
-- The fixed shopper `customer-demo` with display name `Demo Shopper` returns those two fields. An unknown ID returns null.
-- A profile without a required `displayName` fails validation. MongoDB rejects a second record for `customer-demo` under the unique key.
-- Initialization and seed reruns leave 1,000 customer records with the same IDs and names. The demonstration shopper’s profile is readable with the API database role.
+- The fixed shopper `customer-1001` with display name `Ananya Iyer` returns those two fields. An unknown ID returns null.
+- A profile without a required `displayName` fails validation. MongoDB rejects a second record for `customer-1001` under the unique key.
+- Initialization and seed reruns leave 40 customer records with the same IDs and names. The demonstration shopper’s profile is readable with the API database role.
 
 ## Feature integration
 
-Initialize and seed Customers with the shared commands. Start the API with its read-only role and verify the exact seeded profile and unknown-ID response over HTTP. After a second seed run, check that the shopper remains readable and the 1,000 IDs and names match the first run.
+Initialize and seed Customers with the shared commands. Start the API with its read-only role and verify the exact seeded profile and unknown-ID response over HTTP. After a second seed run, check that the shopper remains readable and the 40 IDs and names match the first run.
 
 ## Verification evidence
 
@@ -60,3 +60,8 @@ A Customer can have zero or one cart and zero or more orders. Those records belo
 
 - **Date.** 2026-12-22
 - **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

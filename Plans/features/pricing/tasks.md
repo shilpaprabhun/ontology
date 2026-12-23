@@ -1,13 +1,13 @@
 ---
 name: "Pricing"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
-feature_spec_version: "2.0.1"
+feature_spec_version: "2.1.0"
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # Pricing tasks
@@ -38,16 +38,16 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 ### F02-T04 Generate and load product prices
 
 - **Depends on.** F02-T02, F02-T03, and F01-T05.
-- **Deliverable.** Seed exactly one current price for each catalog SKU and INR 500.00 for sku-demo.
+- **Deliverable.** Seed exactly one current price for each catalog SKU and INR 500.00 for sku-nivia-storm-football-5.
 - **Practices.** Validate Product references and complete coverage before writes. Upsert deterministically by SKU.
-- **Checks.** Unit-test unknown, missing, or duplicate SKU coverage and invalid Money. Rerun a partial component load and confirm 500 stable prices.
+- **Checks.** Unit-test unknown, missing, or duplicate SKU coverage and invalid Money. Rerun a partial component load and confirm 114 stable prices.
 
 ### F02-T05 Serve priced product detail
 
 - **Depends on.** F02-T01, F02-T02, and F02-T03.
 - **Deliverable.** Implement the detail resolver and combine its catalog projection with the price by SKU.
 - **Practices.** Project contracted fields, honor request deadlines, and use the shared error response.
-- **Checks.** Query sku-demo for its price and expect INR 500.00. Select only its name and expect zero price lookups. Check a missing product returns null and a failed selected-price lookup produces a field error.
+- **Checks.** Query sku-nivia-storm-football-5 for its price and expect INR 500.00. Select only its name and expect zero price lookups. Check a missing product returns null and a failed selected-price lookup produces a field error.
 
 ### F02-T06 Serve priced category pages
 
@@ -89,3 +89,9 @@ Parent [Pricing feature spec](feature-spec.md). Use the [task issue template](..
 - **Date.** 2026-12-22
 - **Feature spec.** [2.0.1](feature-spec.md#version-201)
 - **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Feature spec.** [2.1.0](feature-spec.md#version-210)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

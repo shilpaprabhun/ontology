@@ -1,13 +1,13 @@
 ---
 name: "Payment capture"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
-feature_spec_version: "2.0.1"
+feature_spec_version: "2.1.0"
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # Payment capture tasks
@@ -38,9 +38,9 @@ Parent [Payment capture feature spec](feature-spec.md). Use the [task issue temp
 ### F07-T04 Generate and load payments
 
 - **Depends on.** F07-T02, F07-T03, and F05-T04.
-- **Deliverable.** Seed 2,400 payments after orders, leaving 600 awaiting payment.
+- **Deliverable.** Seed 59 payments after orders, leaving 4 awaiting payment.
 - **Practices.** Derive capture records from their order fixtures and validate before writing. Upsert deterministically by order ID.
-- **Checks.** Unit-test deterministic counts and rejection of an unknown order reference. Resume a partial component run and compare all 2,400 captures with a clean load.
+- **Checks.** Unit-test deterministic counts and rejection of an unknown order reference. Resume a partial component run and compare all 59 captures with a clean load.
 
 ### F07-T05 Serve captured payments
 
@@ -54,14 +54,14 @@ Parent [Payment capture feature spec](feature-spec.md). Use the [task issue temp
 - **Depends on.** F01-T10, F05-T05, F07-T04 and F07-T05.
 - **Deliverable.** Extend the shared local suite with real Orders and Payments fixtures.
 - **Practices.** Compare the order and capture through HTTP to independently specified historical values.
-- **Checks.** Verify order-demo and its capture are INR 900.00, a known unpaid order has no payment, and the same results hold after reseeding.
+- **Checks.** Verify order-1050 and its capture are INR 900.00, a known unpaid order has no payment, and the same results hold after reseeding.
 
 ### F07-T07 Release and smoke-check Payment capture
 
 - **Depends on.** F01-T12, F07-T06.
 - **Deliverable.** Run Payments initialization and seed on Railway and release the capture read.
 - **Practices.** Use scoped one-off credentials and the shared release procedure.
-- **Checks.** Read the INR 900.00 capture for order-demo and a null payment for a known unpaid order. Record the revision and rollback path.
+- **Checks.** Read the INR 900.00 capture for order-1050 and a null payment for a known unpaid order. Record the revision and rollback path.
 
 ## Change history
 
@@ -82,3 +82,9 @@ Parent [Payment capture feature spec](feature-spec.md). Use the [task issue temp
 - **Date.** 2026-12-22
 - **Feature spec.** [2.0.1](feature-spec.md#version-201)
 - **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Feature spec.** [2.1.0](feature-spec.md#version-210)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

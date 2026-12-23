@@ -40,6 +40,7 @@ verify-schema:
 		cp go.mod go.sum gqlgen.yml "$$review_dir/"; \
 		cp contracts/schema.graphqls "$$review_dir/contracts/"; \
 		cp -R internal/graph internal/shop "$$review_dir/internal/"; \
+		cp -R fixtures "$$review_dir/"; \
 		(cd "$$review_dir" && $(GO_OFFLINE) go tool gqlgen generate); \
 		diff -u internal/graph/generated.go "$$review_dir/internal/graph/generated.go"; \
 		diff -u internal/graph/model/models_gen.go "$$review_dir/internal/graph/model/models_gen.go"; \

@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/shilpaprabhun/ontology/fixtures"
 	"github.com/shilpaprabhun/ontology/internal/graph"
 	"github.com/shilpaprabhun/ontology/internal/mongostore"
-	"github.com/shilpaprabhun/ontology/internal/shop"
 )
 
 func main() {
@@ -70,9 +70,13 @@ func run(logger *slog.Logger, args []string) error {
 	case "init":
 		err = db.Initialize(ctx)
 	case "seed":
-		err = db.Seed(ctx, shop.Seed())
+		err = seed(ctx, db)
 	case "check-seed":
-		err = db.CheckSeed(ctx, shop.Seed())
+		data, readErr := fixtures.Seed()
+		if readErr != nil {
+			return readErr
+		}
+		err = db.CheckSeed(ctx, data)
 	default:
 		return errors.New("unknown parcel command")
 	}
@@ -82,13 +86,21 @@ func run(logger *slog.Logger, args []string) error {
 	return err
 }
 
+func seed(ctx context.Context, store *mongostore.Store) error {
+	data, err := fixtures.Seed()
+	if err != nil {
+		return err
+	}
+	return store.Seed(ctx, data)
+}
+
 func bootstrap(ctx context.Context, database string, logger *slog.Logger) error {
 	steps := []struct {
 		name, variable string
 		run            func(*mongostore.Store) error
 	}{
 		{"initialize", "MONGO_INIT_URL", func(store *mongostore.Store) error { return store.Initialize(ctx) }},
-		{"seed", "MONGO_SEED_URL", func(store *mongostore.Store) error { return store.Seed(ctx, shop.Seed()) }},
+		{"seed", "MONGO_SEED_URL", func(store *mongostore.Store) error { return seed(ctx, store) }},
 	}
 	for _, step := range steps {
 		uri := os.Getenv(step.variable)

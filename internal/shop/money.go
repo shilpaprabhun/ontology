@@ -19,8 +19,8 @@ var currencyPrecision = parseCurrencyTable()
 var decimalAmount = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
 
 type Money struct {
-	Amount   string
-	Currency string
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
 }
 
 type Charge struct {

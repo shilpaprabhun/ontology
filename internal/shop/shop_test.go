@@ -1,22 +1,42 @@
-package shop
+package shop_test
 
 import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/shilpaprabhun/ontology/fixtures"
+	"github.com/shilpaprabhun/ontology/internal/shop"
 )
 
+func seed(t *testing.T) shop.Dataset {
+	t.Helper()
+	data, err := fixtures.Seed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func find[T any](t *testing.T, rows []T, match func(T) bool) *T {
+	t.Helper()
+	for i := range rows {
+		if match(rows[i]) {
+			return &rows[i]
+		}
+	}
+	t.Fatal("seed record not found")
+	return nil
+}
+
 func TestSeedBusinessCases(t *testing.T) {
-	data := Seed()
+	data := seed(t)
 	if err := data.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(data, Seed()) {
-		t.Fatal("seed changed between calls")
-	}
 	counts := []int{len(data.Categories), len(data.Brands), len(data.Products), len(data.Prices), len(data.Customers),
 		len(data.Carts), len(data.Orders), len(data.Stock), len(data.Payments), len(data.Shipments)}
-	want := []int{20, 25, 500, 500, 1000, 600, 3000, 500, 2400, 2100}
+	want := []int{20, 82, 114, 114, 40, 27, 63, 114, 59, 61}
 	if !reflect.DeepEqual(counts, want) {
 		t.Fatalf("seed counts %v, want %v", counts, want)
 	}
@@ -40,36 +60,46 @@ func TestSeedBusinessCases(t *testing.T) {
 			t.Fatalf("unexpected number of shipments %d", count)
 		}
 	}
-	if empty != 50 || lone != 1500 || split != 300 {
+	if empty != 3 || lone != 49 || split != 6 {
 		t.Fatalf("empty carts/single dispatch orders/split orders = %d/%d/%d", empty, lone, split)
 	}
-	total, err := data.Orders[0].Total()
-	if err != nil || total != (Money{Amount: "900.00", Currency: "INR"}) || data.Payments[0].CapturedAmount != total {
-		t.Fatalf("ORD-01 and MONEY-01: total=%+v payment=%+v err=%v", total, data.Payments[0], err)
+	order := find(t, data.Orders, func(row shop.Order) bool { return row.ID == "order-1050" })
+	payment := find(t, data.Payments, func(row shop.Payment) bool { return row.OrderID == "order-1050" })
+	total, err := order.Total()
+	if err != nil || total != (shop.Money{Amount: "900.00", Currency: "INR"}) || payment.CapturedAmount != total {
+		t.Fatalf("ORD-01 and MONEY-01: total=%+v payment=%+v err=%v", total, payment, err)
 	}
 }
 
 func TestRejectInvalidRecords(t *testing.T) {
 	cases := []struct {
 		rule   string
-		change func(*Dataset)
+		change func(*testing.T, *shop.Dataset)
 	}{
-		{"CAT-01", func(data *Dataset) { data.Products[0].Description = "  " }},
-		{"CAT-01", func(data *Dataset) { data.Products[0].BrandName = "Unknown Brand" }},
-		{"MONEY-01", func(data *Dataset) { data.Prices[0].ListPrice.Currency = "ZZZ" }},
-		{"MONEY-01", func(data *Dataset) { data.Prices[0].ListPrice.Currency = "" }},
-		{"MONEY-01", func(data *Dataset) { data.Prices[0].ListPrice.Amount = "20.001" }},
-		{"INV-01", func(data *Dataset) { data.Stock[0].AvailableQuantity = -1 }},
-		{"CART-01", func(data *Dataset) { data.Carts[0].Lines[0].Quantity = 0 }},
-		{"ORD-01", func(data *Dataset) { data.Orders[0].Lines = nil }},
-		{"PAY-01", func(data *Dataset) { data.Payments[0].CapturedAt = data.Orders[0].PlacedAt.Add(-1) }},
-		{"MONEY-01", func(data *Dataset) { data.Payments[0].CapturedAmount.Currency = "USD" }},
-		{"SHIP-01", func(data *Dataset) { data.Shipments[1].Lines[0].Quantity = 2 }},
+		{"CAT-01", func(_ *testing.T, data *shop.Dataset) { data.Products[0].Description = "  " }},
+		{"CAT-01", func(_ *testing.T, data *shop.Dataset) { data.Products[0].BrandName = "Unknown Brand" }},
+		{"CAT-01", func(_ *testing.T, data *shop.Dataset) { data.Products[0].CategoryID = "cat-unlisted" }},
+		{"MONEY-01", func(_ *testing.T, data *shop.Dataset) { data.Prices[0].ListPrice.Currency = "ZZZ" }},
+		{"MONEY-01", func(_ *testing.T, data *shop.Dataset) { data.Prices[0].ListPrice.Currency = "" }},
+		{"MONEY-01", func(_ *testing.T, data *shop.Dataset) { data.Prices[0].ListPrice.Amount = "20.001" }},
+		{"INV-01", func(_ *testing.T, data *shop.Dataset) { data.Stock[0].AvailableQuantity = -1 }},
+		{"CART-01", func(_ *testing.T, data *shop.Dataset) { data.Carts[0].Lines[0].Quantity = 0 }},
+		{"ORD-01", func(_ *testing.T, data *shop.Dataset) { data.Orders[0].Lines = nil }},
+		{"PAY-01", func(_ *testing.T, data *shop.Dataset) {
+			data.Payments[0].CapturedAt = data.Orders[0].PlacedAt.Add(-1)
+		}},
+		{"MONEY-01", func(_ *testing.T, data *shop.Dataset) { data.Payments[0].CapturedAmount.Currency = "USD" }},
+		{"SHIP-01", func(t *testing.T, data *shop.Dataset) {
+			second := find(t, data.Shipments, func(row shop.Shipment) bool {
+				return row.OrderID == "order-1050" && row.ID == "shipment-b"
+			})
+			second.Lines[0].Quantity = 2
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.rule, func(t *testing.T) {
-			data := Seed()
-			tc.change(&data)
+			data := seed(t)
+			tc.change(t, &data)
 			if err := data.Validate(); err == nil || !strings.Contains(err.Error(), tc.rule) {
 				t.Fatalf("got %v, want rejection under %s", err, tc.rule)
 			}

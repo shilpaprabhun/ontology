@@ -42,4 +42,4 @@ query CompareAmounts($customer: ID!, $order: ID!) {
 }
 ~~~
 
-With `customer-demo` and `order-demo`, expect INR 1000.00, 900.00 and 900.00 respectively, with no errors. With an unknown order ID and the same customer, the cart estimate still succeeds and both order fields are null. [Seed cases](../fixtures/README.md)
+With `customer-1001` and `order-1050`, expect INR 1000.00, 900.00 and 900.00 respectively, with no errors. With an unknown order ID and the same customer, the cart estimate still succeeds and both order fields are null. [Seed cases](../fixtures/README.md)

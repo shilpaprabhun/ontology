@@ -1,13 +1,13 @@
 ---
 name: "Shipping"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
-feature_spec_version: "2.0.1"
+feature_spec_version: "2.1.0"
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # Shipping tasks
@@ -38,7 +38,7 @@ Parent [Shipping feature spec](feature-spec.md). Use the [task issue template](.
 ### F08-T04 Generate and load shipments
 
 - **Depends on.** F08-T02, F08-T03, F05-T04, and F07-T04.
-- **Deliverable.** Seed 2,100 dispatches, including 1,500 orders with one shipment and 300 with two. Leave 600 paid orders awaiting dispatch.
+- **Deliverable.** Seed 61 dispatches, including 49 orders with one shipment and 6 with two. Leave 4 paid orders awaiting dispatch.
 - **Practices.** Validate a complete order’s shipment set before writes. Upsert by compound key so retries converge without duplicating quantities.
 - **Checks.** Unit-test deterministic counts and the paid-but-undispatched case. Resume an interrupted split-shipment load and confirm both shipments appear once.
 
@@ -54,14 +54,14 @@ Parent [Shipping feature spec](feature-spec.md). Use the [task issue template](.
 - **Depends on.** F01-T10, F08-T04 and F08-T05.
 - **Deliverable.** Extend the local suite with the Shipping feature spec scenarios.
 - **Practices.** Use the actual initializer, loader, and read-only API. Verify complete pagination and paid/unshipped distinction.
-- **Checks.** Check two one-unit pages for order-demo, an empty items list for a paid undispatched order, and null for an unknown order. Repeat after reseeding.
+- **Checks.** Check two one-unit pages for order-1050, an empty items list for a paid undispatched order, and null for an unknown order. Repeat after reseeding.
 
 ### F08-T07 Release and smoke-check Shipping
 
 - **Depends on.** F01-T12, F08-T06, F05-T08, and F07-T07.
 - **Deliverable.** Run the Shipments one-offs and release the verified image.
 - **Practices.** Use scoped credentials and the Railway release procedure.
-- **Checks.** Read both one-unit shipments for order-demo and the empty result for a paid order awaiting dispatch. Record the revision and rollback path.
+- **Checks.** Read both one-unit shipments for order-1050 and the empty result for a paid order awaiting dispatch. Record the revision and rollback path.
 
 ### F08-T08 Verify the full spike locally
 
@@ -96,3 +96,9 @@ Parent [Shipping feature spec](feature-spec.md). Use the [task issue template](.
 - **Date.** 2026-12-22
 - **Feature spec.** [2.0.1](feature-spec.md#version-201)
 - **Summary.** Recorded deployment of the implemented task scope in the shared release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Feature spec.** [2.1.0](feature-spec.md#version-210)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

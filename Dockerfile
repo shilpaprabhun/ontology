@@ -5,6 +5,7 @@ RUN go mod download
 COPY contracts/schema.graphqls contracts/schema.graphqls
 COPY internal internal
 COPY cmd cmd
+COPY fixtures fixtures
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /out/parcel ./cmd/parcel
 
 FROM debian:bookworm-slim

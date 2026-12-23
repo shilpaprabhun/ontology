@@ -1,12 +1,12 @@
 ---
 name: "Product catalog"
 written: "2026-12-05"
-last_updated: "2026-12-22"
-version: "2.0.1"
+last_updated: "2026-12-23"
+version: "2.1.0"
 status: Deployed
 validation:
   status: validated
-  date: "2026-12-22"
+  date: "2026-12-23"
 ---
 
 # 01 · Browse categories and read brands
@@ -18,7 +18,7 @@ Product catalog owns Category, Brand, and Product. A caller can browse seeded ca
 ## Scope and dependencies
 
 - **Contract and API.** Start the shared SDL and gqlgen API with `Query.categories` and `Query.brand`. Categories sort by `categoryId`. Brand detail reads by `brandId`. Project the contract fields and agree the shared error shape, category pagination defaults and limits, and cursor behavior.
-- **Database and ingestion.** Initialize Categories, Brands, and Products with unique `categoryId`, `brandId`, and `productId` keys. Add the Products index on `(categoryId, productId)` for Pricing. Seed 20 categories, 25 brands, and 500 products. Load categories and brands before products, including a category with no products. Validate product category and brand references, nonblank descriptions, and the copied `brandName` against its owning Brand.
+- **Database and ingestion.** Initialize Categories, Brands, and Products with unique `categoryId`, `brandId`, and `productId` keys. Add the Products index on `(categoryId, productId)` for Pricing. Seed 20 categories, 82 brands, and 114 products. Load categories and brands before products, including a category with no products. Validate product category and brand references, nonblank descriptions, and the copied `brandName` against its owning Brand.
 - **Runtime and deployment.** Establish the single Go module, offline verification, shared image, local Docker Compose services, and `.railway/railway.ts`. Use the implementation plan’s private persistent MongoDB, scoped initialization and seed credentials, and read-only API role. The API binds to `PORT`, checks readiness with a bounded database call, drains on SIGTERM, and emits operation name, status, duration, and request ID in logs. Run the catalog initialization and seed as one-off Go commands, then smoke-check health and the seeded brand read. Record the agreed API access path before enabling a public address.
 - **Dependencies.** Use the existing factory scaffold. Pricing exposes the two product reads with prices.
 
@@ -29,9 +29,9 @@ Product catalog owns Category, Brand, and Product. A caller can browse seeded ca
 ## Acceptance cases
 
 - A fixed category fixture with IDs `cat-a`, `cat-b`, and `cat-c`, inserted out of order, returns `cat-a` and `cat-b` for `limit: 2`, then only `cat-c` using `nextCursor`. A malformed cursor produces a `BAD_USER_INPUT` field error.
-- A seeded brand `brand-demo` named `Demo Brand` returns that ID and name. An unknown brand returns null.
+- A seeded brand `brand-nivia` named `Nivia` returns that ID and name. An unknown brand returns null.
 - Under CAT-01, a product with a blank description, unknown brand, or copied `brandName` different from the referenced brand fails validation before loading. A product with an unknown category fails reference validation.
-- MongoDB rejects a duplicate product business key. After initialization and seed reruns, read back 20 categories, 25 brands, and 500 products with valid references.
+- MongoDB rejects a duplicate product business key. After initialization and seed reruns, read back 20 categories, 82 brands, and 114 products with valid references.
 - With a supplied `PORT`, the container becomes ready when MongoDB can serve reads and shuts down within its configured drain window. A brand lookup failure beside a successful categories read returns a null brand, an error at its field path, and the category page. Invalid documents and over-budget operations fail before either resolver reads the store. Logs contain operation name, status, duration and request ID and omit credentials and payloads.
 
 ## Feature integration
@@ -62,3 +62,8 @@ Use the Go version in go.mod. Confirm shared pagination and query limits, readin
 
 - **Date.** 2026-12-22
 - **Summary.** Recorded feature acceptance on the shared Railway release. [Railway release evidence](../../railway-release-evidence.md)
+
+### Version 2.1.0
+
+- **Date.** 2026-12-23
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)

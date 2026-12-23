@@ -15,7 +15,7 @@ A **Feature** is one shippable capability owned by one bounded context. Its **fe
 
 Pricing delivers both priced product reads because the GraphQL contract exposes non-null `listPrice` on both. Product catalog owns product identity and product query indexes. Pricing owns current prices and composes the two reads from those catalog records and the price collection. The completed spike has all eleven GraphQL reads, ten collections, and three embedded line types. [Domain model](../../contracts/domain-model.md) · [Schema dictionary](../../contracts/schemas.md) · [GraphQL read contract](../../contracts/graphql-api.md)
 
-Use `sku-demo`, `customer-demo`, and `order-demo` as the proposed stable IDs for the shared demonstration. The catalog seed introduces the SKU, then each dependent seed adds its own records for those IDs. Check each new reference with the feature that introduces it. Check total one-to-one price and stock coverage after both contexts are available. [Seed acceptance cases](../../fixtures/README.md#seed-dataset-and-acceptance-cases)
+Use `sku-nivia-storm-football-5`, `customer-1001`, and `order-1050` as the stable IDs for the shared demonstration. The catalog seed introduces the SKU, then each dependent seed adds its own records for those IDs. Check each new reference with the feature that introduces it. Check total one-to-one price and stock coverage after both contexts are available. [Seed acceptance cases](../../fixtures/README.md#seed-dataset-and-acceptance-cases)
 
 ## Document metadata and history
 

@@ -1,0 +1,22 @@
+[
+  {"categoryId":"cat-appliances","name":"Home Appliances"},
+  {"categoryId":"cat-audio","name":"Headphones & Speakers"},
+  {"categoryId":"cat-beauty","name":"Beauty & Personal Care"},
+  {"categoryId":"cat-books","name":"Books"},
+  {"categoryId":"cat-clothing","name":"Clothing"},
+  {"categoryId":"cat-computer-accessories","name":"Computer Accessories"},
+  {"categoryId":"cat-footwear","name":"Shoes & Footwear"},
+  {"categoryId":"cat-furniture","name":"Furniture"},
+  {"categoryId":"cat-gaming","name":"Video Games & Consoles"},
+  {"categoryId":"cat-grocery","name":"Grocery & Gourmet Foods"},
+  {"categoryId":"cat-kitchen","name":"Kitchen & Dining"},
+  {"categoryId":"cat-laptops","name":"Laptops"},
+  {"categoryId":"cat-luggage","name":"Bags & Luggage"},
+  {"categoryId":"cat-musical-instruments","name":"Musical Instruments"},
+  {"categoryId":"cat-smartphones","name":"Smartphones"},
+  {"categoryId":"cat-sports","name":"Sports & Fitness"},
+  {"categoryId":"cat-stationery","name":"Office & Stationery"},
+  {"categoryId":"cat-televisions","name":"Televisions"},
+  {"categoryId":"cat-toys","name":"Toys & Games"},
+  {"categoryId":"cat-wearables","name":"Watches & Wearables"}
+]
