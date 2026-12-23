@@ -5,7 +5,7 @@
   {"customerId":"customer-1004","lines":[{"productId":"sku-sony-wh-1000xm5","quantity":1}]},
   {"customerId":"customer-1006","lines":[{"productId":"sku-hp-pavilion-14-i5","quantity":1}]},
   {"customerId":"customer-1007","lines":[{"productId":"sku-biba-cotton-kurta-m","quantity":1},{"productId":"sku-crocs-classic-clog-7","quantity":1}]},
-  {"customerId":"customer-1008","lines":[{"productId":"sku-the-white-tiger","quantity":1},{"productId":"sku-sapiens","quantity":1}]},
+  {"customerId":"customer-1008","lines":[{"productId":"sku-the-white-tiger","quantity":1},{"productId":"sku-sapiens","quantity":1}],"couponCode":"READMORE15"},
   {"customerId":"customer-1009","lines":[{"productId":"sku-aashirvaad-atta-10kg","quantity":1},{"productId":"sku-nescafe-classic-200g","quantity":1},{"productId":"sku-cadbury-celebrations-gift-pack","quantity":3}]},
   {"customerId":"customer-1010","lines":[{"productId":"sku-logitech-g502-hero","quantity":1}]},
   {"customerId":"customer-1012","lines":[]},

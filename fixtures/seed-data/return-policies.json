@@ -1,0 +1,6 @@
+[
+  {"returnPolicyId":"return-0-days","name":"No returns","windowDays":0},
+  {"returnPolicyId":"return-7-days","name":"7-day returns","windowDays":7},
+  {"returnPolicyId":"return-10-days","name":"10-day returns","windowDays":10},
+  {"returnPolicyId":"return-30-days","name":"30-day returns","windowDays":30}
+]

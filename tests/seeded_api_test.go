@@ -97,6 +97,27 @@ func TestSeededAPI(t *testing.T) {
 			"orderShipments":{"items":[{"shipmentId":"shipment-a","deliveredAt":"2026-12-07T09:30:00Z","lines":[{"productId":"sku-nivia-storm-football-5","quantity":1}]},{"shipmentId":"shipment-b","deliveredAt":null,"lines":[{"productId":"sku-nivia-storm-football-5","quantity":1}]}]}
 		}`)
 	})
+	t.Run("records of the evolved model", func(t *testing.T) {
+		got := query(t, `{
+			parentCategory:categoryProducts(categoryId:"cat-electronics"){items{productId}}
+			jacket:product(productId:"sku-wildcraft-rain-jacket-m"){categoryId listPrice{amount currency}}
+			reserved:stock(productId:"sku-samsung-crystal-4k-55"){availableQuantity}
+			payment(orderId:"order-1064"){capturedAmount{amount currency}}
+			unpaidCash:payment(orderId:"order-1069"){orderId}
+			exchange:orderShipments(orderId:"order-1066"){items{shipmentId lines{productId quantity}}}
+		}`, nil)
+		assertJSON(t, got, `{"parentCategory":{"items":[]},
+			"jacket":{"categoryId":"cat-clothing","listPrice":{"amount":"3000.00","currency":"INR"}},
+			"reserved":{"availableQuantity":7},
+			"payment":{"capturedAmount":{"amount":"4600.00","currency":"INR"}},"unpaidCash":null,
+			"exchange":{"items":[
+				{"shipmentId":"shipment-a","lines":[{"productId":"sku-wildcraft-rain-jacket-m","quantity":1},{"productId":"sku-sparx-running-shoes-men-9","quantity":1}]},
+				{"shipmentId":"shipment-b","lines":[{"productId":"sku-sparx-running-shoes-men-9","quantity":1}]}]}}`)
+	})
+	t.Run("order total includes discounts and shipping", func(t *testing.T) {
+		got := query(t, `{ order(orderId:"order-1064"){total{amount currency}} }`, nil)
+		assertJSON(t, got, `{"order":{"total":{"amount":"4600.00","currency":"INR"}}}`)
+	})
 	t.Run("empty and absent reads", func(t *testing.T) {
 		got := query(t, `{
 			emptyProducts:categoryProducts(categoryId:"cat-musical-instruments"){items{productId} nextCursor}

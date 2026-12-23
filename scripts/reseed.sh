@@ -6,7 +6,8 @@
 #
 # Records that are not in the seed files are deleted. The loader runs inside the
 # MongoDB container, so the database stays private and no password leaves it. Each
-# run uses a temporary database user that can only read and write parcel data.
+# run uses a temporary database user that can only manage the parcel database. The
+# run updates the collection rules and indexes before it loads the records.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -46,7 +47,7 @@ as_admin() {
 		const login = encodeURIComponent(env.MONGO_INITDB_ROOT_USERNAME) + ":" + encodeURIComponent(env.MONGO_INITDB_ROOT_PASSWORD);
 		const parcel = new Mongo("mongodb://" + login + "@127.0.0.1:27017/?authSource=admin").getDB("parcel");
 		if (parcel.getUser("parcel_reseed")) parcel.dropUser("parcel_reseed");
-		if (env.ACTION === "create") parcel.createUser({user: "parcel_reseed", pwd: env.SEED_PASSWORD, roles: ["readWrite"]});
+		if (env.ACTION === "create") parcel.createUser({user: "parcel_reseed", pwd: env.SEED_PASSWORD, roles: ["readWrite", "dbAdmin"]});
 	' >/dev/null
 }
 trap 'as_admin drop; rm -rf "$work"' EXIT
@@ -57,7 +58,9 @@ REMOTE
 BINARY
 chmod 700 "$work/parcel"
 as_admin create
-MONGO_URL="mongodb://parcel_reseed:$SEED_PASSWORD@127.0.0.1:27017/parcel?authSource=parcel" "$work/parcel" reseed
+export MONGO_URL="mongodb://parcel_reseed:$SEED_PASSWORD@127.0.0.1:27017/parcel?authSource=parcel"
+"$work/parcel" init
+"$work/parcel" reseed
 echo reseed-complete
 REMOTE
 } >"$work/remote.sh"

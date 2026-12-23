@@ -33,3 +33,5 @@ Use `sku-nivia-storm-football-5`, `customer-1001`, and `order-1050` as the stabl
 ## Full-spike sign-off
 
 Run the implementation plan’s local and hosted acceptance checks when all eight features are available. Start from a clean database, initialize it, seed it twice, and verify all eleven GraphQL reads, fixture counts, references, and pagination. Follow the same shopper from the INR 500.00 current unit price and INR 1,000.00 cart to the INR 900.00 order and capture and two one-unit dispatches. Verify persistence after restart and the planned idle, wake, latency, and usage checks on Railway. Record local and hosted evidence in the Shipping feature spec. [Local integration](../implementation-plan.md#5-verify-the-complete-spike-locally) · [Deployment and recovery](../implementation-plan.md#6-define-deployment-and-recovery) · [Seed acceptance cases](../../fixtures/README.md#seed-dataset-and-acceptance-cases)
+
+These specs and tasks record the original delivery, including its record counts. The [model extension](../../contracts/domain-model.md#model-extension) and the [current seed data](../../fixtures/seed-data/README.md) came later.

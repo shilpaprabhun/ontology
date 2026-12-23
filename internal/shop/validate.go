@@ -29,6 +29,10 @@ func (data Dataset) Validate() error {
 	if err != nil {
 		return fmt.Errorf("brands: %w", err)
 	}
+	tree, err := data.validateCategories(categories)
+	if err != nil {
+		return err
+	}
 	products, err := index(data.Products, func(row Product) string { return row.ID })
 	if err != nil {
 		return fmt.Errorf("products: %w", err)
@@ -41,6 +45,15 @@ func (data Dataset) Validate() error {
 		}
 		if _, ok := categories[product.CategoryID]; !ok {
 			return fmt.Errorf("CAT-01: missing category for %s", product.ID)
+		}
+		if tree.hasChildren[product.CategoryID] {
+			return fmt.Errorf("CAT-02: %s belongs to a category with children", product.ID)
+		}
+		if product.MinimumAge != nil && *product.MinimumAge <= 0 {
+			return fmt.Errorf("CAT-04: invalid minimum age for %s", product.ID)
+		}
+		if product.PurchaseLimit != nil && *product.PurchaseLimit <= 0 {
+			return fmt.Errorf("INV-04: invalid purchase limit for %s", product.ID)
 		}
 	}
 
@@ -63,7 +76,7 @@ func (data Dataset) Validate() error {
 		return fmt.Errorf("INV-01: expected one stock record per SKU")
 	}
 	for _, row := range data.Stock {
-		if _, ok := products[row.ProductID]; !ok || row.AvailableQuantity < 0 {
+		if _, ok := products[row.ProductID]; !ok || row.AvailableQuantity < 0 || row.OnHandQuantity < 0 || row.SafetyStock < 0 {
 			return fmt.Errorf("INV-01: invalid stock for %s", row.ProductID)
 		}
 	}
@@ -76,6 +89,13 @@ func (data Dataset) Validate() error {
 		if strings.TrimSpace(customer.DisplayName) == "" {
 			return fmt.Errorf("customer %s has a blank display name", customer.ID)
 		}
+		if customer.VerifiedMinimumAge != nil && *customer.VerifiedMinimumAge <= 0 {
+			return fmt.Errorf("CAT-04: invalid verified age for %s", customer.ID)
+		}
+	}
+	offers, err := data.validateOffers(tree, products, brands)
+	if err != nil {
+		return err
 	}
 	if _, err := index(data.Carts, func(row Cart) string { return row.CustomerID }); err != nil {
 		return fmt.Errorf("CART-01: %w", err)
@@ -89,6 +109,9 @@ func (data Dataset) Validate() error {
 		}
 		if _, err := cart.Quote(priceBySKU); err != nil {
 			return fmt.Errorf("CART-01: cart %s: %w", cart.CustomerID, err)
+		}
+		if _, ok := offers.coupons[cart.CouponCode]; cart.CouponCode != "" && !ok {
+			return fmt.Errorf("PROMO-01: unknown coupon in cart %s", cart.CustomerID)
 		}
 	}
 
@@ -119,43 +142,29 @@ func (data Dataset) Validate() error {
 	if err != nil {
 		return fmt.Errorf("PAY-01: %w", err)
 	}
+	history, err := data.newHistory(orders, payments)
+	if err != nil {
+		return err
+	}
 	for _, payment := range data.Payments {
 		order, ok := orders[payment.OrderID]
-		if !ok || payment.CapturedAt.Before(order.PlacedAt) {
+		if !ok || payment.CapturedAt.Before(order.PlacedAt) || order.CancelledAt != nil {
 			return fmt.Errorf("PAY-01: invalid capture time or order for %s", payment.OrderID)
 		}
 		if !payment.CapturedAmount.Equal(totals[order.ID]) {
 			return fmt.Errorf("MONEY-01: capture differs from order %s", order.ID)
 		}
 	}
-
-	shipmentKeys := make(map[[2]string]bool, len(data.Shipments))
-	remaining := make(map[string]map[string]int)
-	for _, shipment := range data.Shipments {
-		key := [2]string{shipment.OrderID, shipment.ID}
-		payment, paid := payments[shipment.OrderID]
-		if !paid || shipment.DispatchedAt.Before(payment.CapturedAt) ||
-			shipment.ID == "" || shipmentKeys[key] || len(shipment.Lines) == 0 {
-			return fmt.Errorf("SHIP-01: invalid dispatch %v", key)
-		}
-		shipmentKeys[key] = true
-		if shipment.DeliveredAt != nil && shipment.DeliveredAt.Before(shipment.DispatchedAt) {
-			return fmt.Errorf("SHIP-01: delivery before dispatch for %v", key)
-		}
-		if _, err := index(shipment.Lines, func(row Selection) string { return row.ProductID }); err != nil {
-			return fmt.Errorf("SHIP-01: %w", err)
-		}
-		if remaining[shipment.OrderID] == nil {
-			remaining[shipment.OrderID] = make(map[string]int)
-			for _, line := range orders[shipment.OrderID].Lines {
-				remaining[shipment.OrderID][line.ProductID] = line.Quantity
-			}
-		}
-		for _, line := range shipment.Lines {
-			if line.Quantity <= 0 || line.Quantity > remaining[shipment.OrderID][line.ProductID] {
-				return fmt.Errorf("SHIP-01: invalid cumulative shipment of SKU %s for order %s", line.ProductID, shipment.OrderID)
-			}
-			remaining[shipment.OrderID][line.ProductID] -= line.Quantity
+	for _, check := range []func() error{
+		func() error { return history.validateShipments() },
+		func() error { return history.validateReturns(products) },
+		func() error { return data.validateRefunds(history, offers.coupons) },
+		func() error { return data.validatePlacement(history, products, customers, totals) },
+		func() error { return data.validateDiscounts(history, offers, products) },
+		func() error { return data.validateReservations(history) },
+	} {
+		if err := check(); err != nil {
+			return err
 		}
 	}
 	return nil

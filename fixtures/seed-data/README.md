@@ -10,16 +10,22 @@ Each file holds one MongoDB collection, with one record per line. The fields are
 
 | File | Records | Links to |
 | --- | --- | --- |
-| [categories.json](categories.json) | 20 | |
-| [brands.json](brands.json) | 82 | |
-| [products.json](products.json) | 114 | Category, brand |
-| [prices.json](prices.json) | 114 | Product |
-| [stock.json](stock.json) | 114 | Product |
+| [categories.json](categories.json) | 26 | Parent category, return policy |
+| [brands.json](brands.json) | 83 | |
+| [products.json](products.json) | 117 | Category, brand |
+| [prices.json](prices.json) | 117 | Product |
+| [stock.json](stock.json) | 117 | Product |
 | [customers.json](customers.json) | 40 | |
 | [carts.json](carts.json) | 27 | Customer, products |
-| [orders.json](orders.json) | 63 | Customer, products |
-| [payments.json](payments.json) | 59 | Order |
-| [shipments.json](shipments.json) | 61 | Order, products |
+| [orders.json](orders.json) | 74 | Customer, products, promotion, coupon, service area |
+| [payments.json](payments.json) | 67 | Order |
+| [shipments.json](shipments.json) | 72 | Order, products |
+| [return-policies.json](return-policies.json) | 4 | |
+| [service-areas.json](service-areas.json) | 15 | |
+| [promotions.json](promotions.json) | 4 | Product, category or brand |
+| [coupons.json](coupons.json) | 3 | Categories, brands |
+| [returns.json](returns.json) | 8 | Order, shipment, products |
+| [refunds.json](refunds.json) | 5 | Order, return |
 
 After an edit, run `make verify`. It rejects a broken link or rule, and checks the record counts. Then load the files with `./scripts/reseed.sh local` or `make seed-railway`. Both delete records that are not in these files.
 
@@ -41,3 +47,21 @@ After an edit, run `make verify`. It rejects a broken link or rule, and checks t
 | Customer with an empty cart | `customer-1012` (Rahul Verma) |
 | Order awaiting payment | `order-1060` |
 | Paid order awaiting dispatch | `order-1056` |
+
+## Records for the extension rules
+
+| Case | ID |
+| --- | --- |
+| Unwanted shoes, then the jacket, returned and refunded | `order-1064` |
+| Damaged shoes returned, with shipping refunded | `order-1065` |
+| Damaged shoes exchanged | `order-1066` |
+| Best of two promotions, plus a coupon | `order-1067` |
+| Cash on delivery: paid, refused, on its way | `order-1068`, `order-1069`, `order-1070` |
+| Cancelled order | `order-1071` |
+| Age-restricted product and its verified buyer | `sku-rockstar-gta-v-ps5`, `customer-1010` |
+| Coupon for Gold and Platinum customers | `order-1073` |
+| Coupon that covers only some of the order | `order-1074` |
+| Return waiting for its refund | `order-1043` |
+| Exchange waiting for its replacement, which reserves a unit | `order-1048` |
+| Product no longer sold but on a past order | `sku-philips-air-purifier-ac1215`, `order-1032` |
+| Unsellable units held as safety stock | `sku-voltas-split-ac-1-5t` |

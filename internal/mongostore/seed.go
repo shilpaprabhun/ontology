@@ -59,6 +59,12 @@ func (s *Store) seed(ctx context.Context, data shop.Dataset, replace bool) error
 	}
 	steps := []func() error{
 		func() error {
+			return load(ctx, s.db.Collection("returnPolicies"), data.ReturnPolicies, func(row shop.ReturnPolicy) bson.D { return key("returnPolicyId", row.ID) }, replace)
+		},
+		func() error {
+			return load(ctx, s.db.Collection("serviceAreas"), data.ServiceAreas, func(row shop.ServiceArea) bson.D { return key("postalCode", row.PostalCode) }, replace)
+		},
+		func() error {
 			return load(ctx, s.db.Collection("categories"), data.Categories, func(row shop.Category) bson.D { return key("categoryId", row.ID) }, replace)
 		},
 		func() error {
@@ -77,6 +83,12 @@ func (s *Store) seed(ctx context.Context, data shop.Dataset, replace bool) error
 			return load(ctx, s.db.Collection("stock"), data.Stock, func(row shop.Stock) bson.D { return key("productId", row.ProductID) }, replace)
 		},
 		func() error {
+			return load(ctx, s.db.Collection("promotions"), data.Promotions, func(row shop.Promotion) bson.D { return key("promotionId", row.ID) }, replace)
+		},
+		func() error {
+			return load(ctx, s.db.Collection("coupons"), data.Coupons, func(row shop.Coupon) bson.D { return key("couponCode", row.Code) }, replace)
+		},
+		func() error {
 			return load(ctx, s.db.Collection("carts"), data.Carts, func(row shop.Cart) bson.D { return key("customerId", row.CustomerID) }, replace)
 		},
 		func() error {
@@ -86,6 +98,16 @@ func (s *Store) seed(ctx context.Context, data shop.Dataset, replace bool) error
 			return load(ctx, s.db.Collection("payments"), data.Payments, func(row shop.Payment) bson.D { return key("orderId", row.OrderID) }, replace)
 		},
 		func() error { return load(ctx, s.db.Collection("shipments"), data.Shipments, shipmentKey, replace) },
+		func() error {
+			return load(ctx, s.db.Collection("returns"), data.Returns, func(row shop.Return) bson.D {
+				return bson.D{{Key: "orderId", Value: row.OrderID}, {Key: "returnId", Value: row.ID}}
+			}, replace)
+		},
+		func() error {
+			return load(ctx, s.db.Collection("refunds"), data.Refunds, func(row shop.Refund) bson.D {
+				return bson.D{{Key: "orderId", Value: row.OrderID}, {Key: "returnId", Value: row.ReturnID}}
+			}, replace)
+		},
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -127,6 +149,24 @@ func readBack[T any](ctx context.Context, collection *mongo.Collection, expected
 func (s *Store) CheckSeed(ctx context.Context, expected shop.Dataset) error {
 	var data shop.Dataset
 	var err error
+	if data.ReturnPolicies, err = readBack[shop.ReturnPolicy](ctx, s.db.Collection("returnPolicies"), expected.ReturnPolicies); err != nil {
+		return err
+	}
+	if data.ServiceAreas, err = readBack[shop.ServiceArea](ctx, s.db.Collection("serviceAreas"), expected.ServiceAreas); err != nil {
+		return err
+	}
+	if data.Promotions, err = readBack[shop.Promotion](ctx, s.db.Collection("promotions"), expected.Promotions); err != nil {
+		return err
+	}
+	if data.Coupons, err = readBack[shop.Coupon](ctx, s.db.Collection("coupons"), expected.Coupons); err != nil {
+		return err
+	}
+	if data.Returns, err = readBack[shop.Return](ctx, s.db.Collection("returns"), expected.Returns); err != nil {
+		return err
+	}
+	if data.Refunds, err = readBack[shop.Refund](ctx, s.db.Collection("refunds"), expected.Refunds); err != nil {
+		return err
+	}
 	if data.Categories, err = readBack[shop.Category](ctx, s.db.Collection("categories"), expected.Categories); err != nil {
 		return err
 	}

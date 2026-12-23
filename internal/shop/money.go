@@ -93,7 +93,11 @@ func Total(charges []Charge) (Money, error) {
 		}
 		total.Add(total, value.Mul(value, big.NewInt(int64(charge.Quantity))))
 	}
-	amount := total.String()
+	return fromMinorUnits(total, currency), nil
+}
+
+func fromMinorUnits(value *big.Int, currency string) Money {
+	amount := value.String()
 	if digits := currencyPrecision[currency]; digits > 0 {
 		if padding := digits + 1 - len(amount); padding > 0 {
 			amount = strings.Repeat("0", padding) + amount
@@ -101,15 +105,81 @@ func Total(charges []Charge) (Money, error) {
 		index := len(amount) - digits
 		amount = amount[:index] + "." + amount[index:]
 	}
-	return Money{Amount: amount, Currency: currency}, nil
+	return Money{Amount: amount, Currency: currency}
 }
 
-func (o Order) Total() (Money, error) {
-	charges := make([]Charge, 0, len(o.Lines))
-	for _, line := range o.Lines {
-		charges = append(charges, Charge{Quantity: line.Quantity, Price: line.UnitPrice})
+// minorUnitsIn rejects a value in any currency other than the one given.
+func (m Money) minorUnitsIn(currency string) (*big.Int, error) {
+	if m.Currency != currency {
+		return nil, fmt.Errorf("MONEY-01: mixed currencies %q and %q", m.Currency, currency)
 	}
-	return Total(charges)
+	return m.minorUnits()
+}
+
+// portion returns value × part ÷ whole, rounded half up to the minor unit.
+func portion(value *big.Int, part, whole int) *big.Int {
+	doubled := new(big.Int).Mul(value, big.NewInt(int64(2*part)))
+	doubled.Add(doubled, big.NewInt(int64(whole)))
+	return doubled.Quo(doubled, big.NewInt(int64(2*whole)))
+}
+
+// lineValue holds an order line's value before discounts, after its product
+// discount, and after both discounts.
+type lineValue struct {
+	gross, afterProduct, net *big.Int
+}
+
+func (o Order) currency() string {
+	if len(o.Lines) == 0 {
+		return o.ShippingCharge.Currency
+	}
+	return o.Lines[0].UnitPrice.Currency
+}
+
+func (o Order) lineValues() ([]lineValue, error) {
+	currency := o.currency()
+	values := make([]lineValue, 0, len(o.Lines))
+	for _, line := range o.Lines {
+		if line.Quantity <= 0 {
+			return nil, fmt.Errorf("ORD-01: quantity must be positive")
+		}
+		price, err := line.UnitPrice.minorUnitsIn(currency)
+		if err != nil {
+			return nil, err
+		}
+		product, err := line.ProductDiscount.minorUnitsIn(currency)
+		if err != nil {
+			return nil, err
+		}
+		coupon, err := line.CouponDiscount.minorUnitsIn(currency)
+		if err != nil {
+			return nil, err
+		}
+		value := lineValue{gross: price.Mul(price, big.NewInt(int64(line.Quantity)))}
+		value.afterProduct = new(big.Int).Sub(value.gross, product)
+		value.net = new(big.Int).Sub(value.afterProduct, coupon)
+		if value.net.Sign() < 0 {
+			return nil, fmt.Errorf("PROMO-02: discounts exceed the value of %s", line.ProductID)
+		}
+		values = append(values, value)
+	}
+	return values, nil
+}
+
+// Total applies ORD-05.
+func (o Order) Total() (Money, error) {
+	values, err := o.lineValues()
+	if err != nil {
+		return Money{}, err
+	}
+	total, err := o.ShippingCharge.minorUnitsIn(o.currency())
+	if err != nil {
+		return Money{}, err
+	}
+	for _, value := range values {
+		total.Add(total, value.net)
+	}
+	return fromMinorUnits(total, o.currency()), nil
 }
 
 func (c Cart) Quote(prices map[string]Money) (Money, error) {

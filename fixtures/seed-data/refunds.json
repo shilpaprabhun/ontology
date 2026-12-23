@@ -1,0 +1,7 @@
+[
+  {"orderId":"order-1026","returnId":"return-a","itemAmount":{"amount":"599.00","currency":"INR"},"shippingAmount":{"amount":"0.00","currency":"INR"},"refundedAt":"2026-11-23T10:00:00Z"},
+  {"orderId":"order-1049","returnId":"return-a","itemAmount":{"amount":"449.00","currency":"INR"},"shippingAmount":{"amount":"0.00","currency":"INR"},"refundedAt":"2026-12-07T10:00:00Z"},
+  {"orderId":"order-1064","returnId":"return-a","itemAmount":{"amount":"1500.00","currency":"INR"},"shippingAmount":{"amount":"0.00","currency":"INR"},"refundedAt":"2026-11-19T10:00:00Z"},
+  {"orderId":"order-1064","returnId":"return-b","itemAmount":{"amount":"3000.00","currency":"INR"},"shippingAmount":{"amount":"0.00","currency":"INR"},"refundedAt":"2026-11-23T10:00:00Z"},
+  {"orderId":"order-1065","returnId":"return-a","itemAmount":{"amount":"1800.00","currency":"INR"},"shippingAmount":{"amount":"100.00","currency":"INR"},"refundedAt":"2026-11-18T10:00:00Z"}
+]

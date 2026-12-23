@@ -1,0 +1,17 @@
+[
+  {"postalCode":"110001","cashOnDelivery":true},
+  {"postalCode":"160017","cashOnDelivery":true},
+  {"postalCode":"194101","cashOnDelivery":false},
+  {"postalCode":"226001","cashOnDelivery":true},
+  {"postalCode":"302001","cashOnDelivery":true},
+  {"postalCode":"380001","cashOnDelivery":true},
+  {"postalCode":"400001","cashOnDelivery":true},
+  {"postalCode":"403001","cashOnDelivery":true},
+  {"postalCode":"411001","cashOnDelivery":true},
+  {"postalCode":"500001","cashOnDelivery":true},
+  {"postalCode":"560001","cashOnDelivery":true},
+  {"postalCode":"600001","cashOnDelivery":true},
+  {"postalCode":"682001","cashOnDelivery":true},
+  {"postalCode":"700001","cashOnDelivery":true},
+  {"postalCode":"744101","cashOnDelivery":false}
+]

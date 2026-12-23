@@ -35,8 +35,9 @@ func TestSeedBusinessCases(t *testing.T) {
 		t.Fatal(err)
 	}
 	counts := []int{len(data.Categories), len(data.Brands), len(data.Products), len(data.Prices), len(data.Customers),
-		len(data.Carts), len(data.Orders), len(data.Stock), len(data.Payments), len(data.Shipments)}
-	want := []int{20, 82, 114, 114, 40, 27, 63, 114, 59, 61}
+		len(data.Carts), len(data.Orders), len(data.Stock), len(data.Payments), len(data.Shipments),
+		len(data.ReturnPolicies), len(data.ServiceAreas), len(data.Promotions), len(data.Coupons), len(data.Returns), len(data.Refunds)}
+	want := []int{26, 83, 117, 117, 40, 27, 74, 117, 67, 72, 4, 15, 4, 3, 8, 5}
 	if !reflect.DeepEqual(counts, want) {
 		t.Fatalf("seed counts %v, want %v", counts, want)
 	}
@@ -60,7 +61,7 @@ func TestSeedBusinessCases(t *testing.T) {
 			t.Fatalf("unexpected number of shipments %d", count)
 		}
 	}
-	if empty != 3 || lone != 49 || split != 6 {
+	if empty != 3 || lone != 58 || split != 7 {
 		t.Fatalf("empty carts/single dispatch orders/split orders = %d/%d/%d", empty, lone, split)
 	}
 	order := find(t, data.Orders, func(row shop.Order) bool { return row.ID == "order-1050" })

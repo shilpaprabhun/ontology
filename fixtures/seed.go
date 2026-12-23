@@ -19,16 +19,22 @@ func Seed() (shop.Dataset, error) {
 		name string
 		rows any
 	}{
+		{"return-policies", &data.ReturnPolicies},
 		{"categories", &data.Categories},
 		{"brands", &data.Brands},
 		{"products", &data.Products},
 		{"prices", &data.Prices},
 		{"stock", &data.Stock},
+		{"service-areas", &data.ServiceAreas},
 		{"customers", &data.Customers},
+		{"promotions", &data.Promotions},
+		{"coupons", &data.Coupons},
 		{"carts", &data.Carts},
 		{"orders", &data.Orders},
 		{"payments", &data.Payments},
 		{"shipments", &data.Shipments},
+		{"returns", &data.Returns},
+		{"refunds", &data.Refunds},
 	}
 	for _, collection := range collections {
 		file, err := files.Open("seed-data/" + collection.name + ".json")

@@ -1,0 +1,10 @@
+[
+  {"orderId":"order-1026","returnId":"return-a","resolution":"REFUND","requestedAt":"2026-11-20T09:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-jockey-cotton-tshirt-l","quantity":1,"reason":"UNWANTED","condition":"UNOPENED"}]},
+  {"orderId":"order-1043","returnId":"return-a","resolution":"REFUND","requestedAt":"2026-12-04T09:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-titan-neo-analog-men","quantity":1,"reason":"UNWANTED","condition":"UNOPENED"}]},
+  {"orderId":"order-1048","returnId":"return-a","resolution":"EXCHANGE","requestedAt":"2026-12-06T04:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-microsoft-xbox-controller","quantity":1,"reason":"WRONG_ITEM","condition":"OPENED"}]},
+  {"orderId":"order-1049","returnId":"return-a","resolution":"REFUND","requestedAt":"2026-12-05T09:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-loreal-paris-serum-shampoo","quantity":1,"reason":"DAMAGED","condition":"OPENED"}]},
+  {"orderId":"order-1064","returnId":"return-a","resolution":"REFUND","requestedAt":"2026-11-16T09:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-sparx-running-shoes-men-9","quantity":1,"reason":"UNWANTED","condition":"UNOPENED"}]},
+  {"orderId":"order-1064","returnId":"return-b","resolution":"REFUND","requestedAt":"2026-11-20T09:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-wildcraft-rain-jacket-m","quantity":1,"reason":"UNWANTED","condition":"UNOPENED"}]},
+  {"orderId":"order-1065","returnId":"return-a","resolution":"REFUND","requestedAt":"2026-11-16T08:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-sparx-running-shoes-men-9","quantity":1,"reason":"DAMAGED","condition":"OPENED"}]},
+  {"orderId":"order-1066","returnId":"return-a","resolution":"EXCHANGE","requestedAt":"2026-11-16T10:00:00Z","lines":[{"shipmentId":"shipment-a","productId":"sku-sparx-running-shoes-men-9","quantity":1,"reason":"DAMAGED","condition":"OPENED"}]}
+]

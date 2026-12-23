@@ -3,6 +3,7 @@
 The GraphQL API serves the synthetic dataset over public HTTPS. The MongoDB service uses Railway private networking and a persistent 500 MB volume. The API uses the scoped MongoDB reader. [Production deployment](https://railway.com/project/32ec19f7-7d8a-4ba7-bbcc-ff22dcc2d97f/service/bd134509-2c02-4909-bb3c-8e4a57e41fd2?id=0a0991b7-580a-47e7-8486-6e02a935c978)
 
 - Railway project `believable-respect`, environment `production`, region `iad`.
+- Current API release `3b8086cb-8364-42ee-896f-46e607b966ff`, deployed on 2026-12-23. See [model extension](#model-extension-on-2026-12-23). The next three lines describe the first release.
 - Deployed API image digest `sha256:05d2ae82b3d68c27c8394e16cd13cd83470ace12b6cd8493344de17a01ca42fa`.
 - Deployed source revision `90e0263206481fe13d308adc267d6ca78650bd70`.
 - API release `0a0991b7-580a-47e7-8486-6e02a935c978`. MongoDB release `f4243b8b-3bdc-4033-bc6e-89efa83aebca`.
@@ -30,6 +31,14 @@ The GraphQL API serves the synthetic dataset over public HTTPS. The MongoDB serv
 - `make seed-railway` replaced them with [fixtures/seed-data](../fixtures/seed-data/README.md). Two consecutive runs succeeded, and the hosted integration suite passed after each.
 - The database then held 20 categories, 82 brands, 114 products, 114 prices, 114 stock records, 40 customers, 27 carts, 63 orders, 59 payments, and 61 shipments. The temporary database user was gone. The API was not redeployed.
 - To restore the original data, check out revision `14c3181`, clear the ten collections, and load its seed. The hosted evidence above describes that earlier data.
+
+## Model extension on 2026-12-23
+
+- Before the change, a read of the production database matched the committed seed exactly in all ten collections.
+- `./scripts/reseed.sh railway` updated the collection rules and loaded the extended [seed data](../fixtures/seed-data/README.md). A read afterwards found 16 collections with the expected record counts.
+- With the earlier API still running, the hosted suite failed one check: `order-1064` returned INR 5,000.00 instead of INR 4,600.00, because that release ignores discounts and shipping.
+- API release `3b8086cb-8364-42ee-896f-46e607b966ff`, image `sha256:6da6ed1b18bc6f2606f786ac29214de1976face57fd53f94a1fe4f807ae32051`, was deployed with `railway up` from uncommitted changes on top of revision `e20b285`. The hosted integration suite then passed in full. `make verify` and the local integration suite had passed first. `railway config plan` was not run, since no infrastructure configuration changed.
+- To roll back, redeploy release `0a0991b7-580a-47e7-8486-6e02a935c978`. It reads the extended data but shows order totals before discounts and shipping. To restore the earlier data as well, reseed from revision `e20b285` after removing the validators added here.
 
 ## Idle and wake verification
 

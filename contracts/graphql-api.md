@@ -22,7 +22,7 @@ These signatures guide incremental delivery of the executable SDL. Parent-scoped
 
 Model business keys as `ID!`. A page has a required list `items: [T!]!` for its concrete item type and a nullable `nextCursor: String`. Use an opaque cursor scoped to the field, parent and full sort key. A final or empty page has `nextCursor: null`. The default page size is 20. The maximum is 100. Values outside 1 through 100 produce a field error.
 
-The SDL follows the field dictionary for non-null values, including `Product.listPrice: Money!`, `Money.amount: String!` and `Money.currency: String!`. Represent time with a UTC RFC 3339 scalar. A selected unknown `Shipment.deliveredAt` returns null. Clients receive only selected fields. The Money rules also apply when clients select only one member of the object.
+The schema does not yet expose the [extension fields](schemas.md#extension-fields). `Order.total` applies ORD-05, so it includes discounts and shipping. For the original fields, the SDL follows the field dictionary for non-null values, including `Product.listPrice: Money!`, `Money.amount: String!` and `Money.currency: String!`. Represent time with a UTC RFC 3339 scalar. A selected unknown `Shipment.deliveredAt` returns null. Clients receive only selected fields. The Money rules also apply when clients select only one member of the object.
 
 ## Response behavior
 

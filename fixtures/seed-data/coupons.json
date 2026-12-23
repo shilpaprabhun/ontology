@@ -1,0 +1,5 @@
+[
+  {"couponCode":"DIWALI500","amountOff":{"amount":"500.00","currency":"INR"},"minimumSpend":{"amount":"4000.00","currency":"INR"},"startsAt":"2026-11-10T00:00:00Z","endsAt":"2026-11-17T00:00:00Z","categoryIds":["cat-fashion"],"brandIds":[],"tiers":[],"usageLimit":100,"perCustomerLimit":1},
+  {"couponCode":"GOLD10","percentOff":10,"minimumSpend":{"amount":"1000.00","currency":"INR"},"startsAt":"2026-11-20T00:00:00Z","endsAt":"2027-01-01T00:00:00Z","categoryIds":[],"brandIds":[],"tiers":["GOLD","PLATINUM"]},
+  {"couponCode":"READMORE15","percentOff":15,"minimumSpend":{"amount":"500.00","currency":"INR"},"startsAt":"2026-10-01T00:00:00Z","endsAt":"2027-01-01T00:00:00Z","categoryIds":["cat-books"],"brandIds":[],"tiers":[]}
+]
