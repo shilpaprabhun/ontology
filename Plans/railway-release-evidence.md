@@ -24,6 +24,13 @@ The GraphQL API serves the synthetic dataset over public HTTPS. The MongoDB serv
 - Railway logged a clean MongoDB restart on the existing volume. The hosted integration suite passed a second time with the same fixture results after that restart. A final `railway config plan` reported the configuration up to date.
 - The seed contains 20 categories, 25 brands, 500 products, 500 prices, 500 stock records, 1,000 customers, 600 carts, 3,000 orders, 2,400 payments, and 2,100 shipments.
 
+## Reseed on 2026-12-23
+
+- Before the change, the production database held the original 20 categories, 25 brands, 500 products, 1,000 customers and 3,000 orders, with no records outside that generated set.
+- `make seed-railway` replaced them with [fixtures/seed-data](../fixtures/seed-data/README.md). Two consecutive runs succeeded, and the hosted integration suite passed after each.
+- The database then held 20 categories, 82 brands, 114 products, 114 prices, 114 stock records, 40 customers, 27 carts, 63 orders, 59 payments, and 61 shipments. The temporary database user was gone. The API was not redeployed.
+- To restore the original data, check out revision `14c3181`, clear the ten collections, and load its seed. The hosted evidence above describes that earlier data.
+
 ## Idle and wake verification
 
 - Railway reported both services as `SLEEPING` at `2026-12-22T08:42:29Z`. Network flow logs showed that the API’s MongoDB connections closed after the last requests. The driver polls at 15-minute intervals, disables TCP keepalives, and closes idle pooled connections after one minute.

@@ -65,4 +65,4 @@ Calculate dispatch progress from the ordered and dispatched quantities for valid
 ### Version 2.1.0
 
 - **Date.** 2026-12-23
-- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. [Seed data](../../../fixtures/seed-data/README.md)

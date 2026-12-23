@@ -80,4 +80,4 @@ Parent [Shopper profiles feature spec](feature-spec.md). Use the [task issue tem
 
 - **Date.** 2026-12-23
 - **Feature spec.** [2.1.0](feature-spec.md#version-210)
-- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. The Railway release still holds the earlier data. [Seed data](../../../fixtures/seed-data/README.md)
+- **Summary.** Adopted the reviewed store data for the fixed IDs and record counts. [Seed data](../../../fixtures/seed-data/README.md)
